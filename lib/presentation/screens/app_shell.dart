@@ -49,6 +49,10 @@ import 'player_profile_screen.dart';
 bool get _isAndroidPlatform =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
+const _iosNavigationBarHeight = 76.0;
+const _navigationBarHeight = 86.0;
+const _samSamFooterClearance = 10.0;
+
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -693,6 +697,9 @@ class _AppShellState extends ConsumerState<AppShell>
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final iosNavigation = defaultTargetPlatform == TargetPlatform.iOS;
     final fullScreenNavigation = kIsWeb || iosNavigation;
+    final navigationBarHeight = iosNavigation
+        ? _iosNavigationBarHeight
+        : _navigationBarHeight;
     return Stack(
       children: [
         Scaffold(
@@ -720,7 +727,9 @@ class _AppShellState extends ConsumerState<AppShell>
           Positioned.fill(
             child: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 86),
+                padding: EdgeInsets.only(
+                  bottom: navigationBarHeight + _samSamFooterClearance,
+                ),
                 child: SamSamPopOut(
                   initialScale: samSamSettings.$2,
                   onScaleChanged: (scale) => ref
@@ -769,7 +778,7 @@ class _RadiantNavigationBar extends StatelessWidget {
     }
 
     return SizedBox(
-      height: ios ? 76 : 86,
+      height: ios ? _iosNavigationBarHeight : _navigationBarHeight,
       child: Padding(
         padding: EdgeInsets.fromLTRB(12, 4, 12, ios ? 0 : 10),
         child: Center(

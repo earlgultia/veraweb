@@ -30,18 +30,21 @@ class VeralumeApp extends ConsumerWidget {
       title: 'Veralume',
       theme: AppTheme.forTheme(settings.theme),
       themeMode: ThemeMode.light,
-      builder: (context, child) => Stack(
-        fit: StackFit.expand,
-        children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => ColoredBox(
+        color: AppTheme.palettes[settings.theme]!.background,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
-          ),
-          if (settings.theme == VeralumeTheme.paperWhite)
-            Positioned.fill(child: AppTheme.paperTextureOverlay()),
-        ],
+            if (settings.theme == VeralumeTheme.paperWhite)
+              Positioned.fill(child: AppTheme.paperTextureOverlay()),
+          ],
+        ),
       ),
       home: !settings.loaded ? const _SplashScreen() : const _StartupGate(),
     );
