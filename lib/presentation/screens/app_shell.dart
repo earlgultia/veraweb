@@ -691,20 +691,34 @@ class _AppShellState extends ConsumerState<AppShell>
     );
     final androidGlassNavigation =
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    final iosNavigation = defaultTargetPlatform == TargetPlatform.iOS;
     return Stack(
       children: [
         Scaffold(
-          extendBody: androidGlassNavigation,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          extendBody: androidGlassNavigation || iosNavigation,
           body: IndexedStack(index: index, children: screens),
-          bottomNavigationBar: SafeArea(
-            top: false,
-            child: _RadiantNavigationBar(
-              selectedIndex: primaryTabs.contains(index)
-                  ? primaryTabs.indexOf(index)
-                  : 0,
-              onSelected: (i) => setState(() => index = primaryTabs[i]),
-            ),
-          ),
+          bottomNavigationBar: iosNavigation
+              ? Padding(
+                  // Let the bar sit inside the bottom safe-area region while
+                  // keeping a small clear space for the home indicator.
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: _RadiantNavigationBar(
+                    selectedIndex: primaryTabs.contains(index)
+                        ? primaryTabs.indexOf(index)
+                        : 0,
+                    onSelected: (i) => setState(() => index = primaryTabs[i]),
+                  ),
+                )
+              : SafeArea(
+                  top: false,
+                  child: _RadiantNavigationBar(
+                    selectedIndex: primaryTabs.contains(index)
+                        ? primaryTabs.indexOf(index)
+                        : 0,
+                    onSelected: (i) => setState(() => index = primaryTabs[i]),
+                  ),
+                ),
         ),
         if (samSamSettings.$1 && index != 7)
           Positioned.fill(
@@ -751,7 +765,7 @@ class _RadiantNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final ios = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
     final androidGlass =
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     if (androidGlass && MediaQuery.viewInsetsOf(context).bottom > 0) {
