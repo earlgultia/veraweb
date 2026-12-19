@@ -1,0 +1,349 @@
+{
+  "courses": [
+    {
+      "id": "covenant-law-context",
+      "title": "Covenant and Law in Context",
+      "description": "An advanced study of covenant language, Torah, and the way biblical commands address particular communities and situations.",
+      "level": "advanced",
+      "category": "Biblical Interpretation",
+      "duration_minutes": 100,
+      "objectives": [
+        "Distinguish covenant setting, promise, obligation, and consequence.",
+        "Interpret commands in their literary and historical contexts.",
+        "Explain how later biblical writers reuse covenant language."
+      ],
+      "modules": [
+        {
+          "id": "covenant-law-module-1",
+          "title": "Covenant, command, and community",
+          "description": "Trace how covenant passages address a people in a concrete setting, then test interpretations against the passage and its book.",
+          "lessons": [
+            {
+              "id": "covenant-law-lesson-1",
+              "title": "Reading commands within covenant",
+              "introduction": "A command is not interpreted well by collecting a sentence alone. Identify who speaks, who is addressed, what covenant setting is named, and how the surrounding passage explains the command.",
+              "objectives": ["Locate the audience and setting of a covenant passage.", "Separate a text's stated obligation from a later application."],
+              "content": [
+                "In Deuteronomy, Moses addresses Israel as the people prepare to enter the land. The covenant language in Deuteronomy 6 calls Israel to exclusive allegiance to the Lord and connects that allegiance to teaching, memory, and daily communal life.",
+                "When reading a command, observe its grammar and neighbors. Ask whether it addresses worship, justice, family, land, or community order. Then distinguish the text's original instruction from the reasoning used to apply its principle in a different setting.",
+                "A careful application preserves the passage's purpose and names the steps of reasoning. It does not claim that every detail transfers unchanged to every reader, nor does it dismiss a text merely because its first audience differs from ours."
+              ],
+              "scripture_references": [
+                {"book_order": 5, "chapter": 6, "start_verse": 4, "end_verse": 9, "label": "Deuteronomy 6:4–9"},
+                {"book_order": 5, "chapter": 10, "start_verse": 12, "end_verse": 22, "label": "Deuteronomy 10:12–22"}
+              ],
+              "key_terms": {"Covenant setting": "The relationship, audience, promises, and obligations identified in a covenant passage.", "Application": "A reasoned response that follows from a text's meaning and stated purpose."},
+              "reflection_questions": ["Which details identify the audience and situation in Deuteronomy 6?", "What reasoning would you need to explain before applying one command today?"],
+              "summary": "Read commands as part of a covenant address: identify the audience, setting, purpose, and the reasoning behind any present-day application.",
+              "duration_minutes": 25,
+              "questions": [
+                {"id": "covenant-law-q1", "type": "multiple_choice", "prompt": "A reader applies a command from Deuteronomy directly to a modern situation. Which step best demonstrates responsible interpretation?", "options": ["Identify Israel's covenant setting and explain how the command's purpose relates to the new situation", "Assume every command has identical civil force in every era", "Treat the command as irrelevant because its first audience was Israel", "Use the command's wording without reading its surrounding passage"], "correct_index": 0, "explanation": "Responsible application first establishes what the command meant in its setting, then explains the interpretive bridge to a new context.", "reference": "Deuteronomy 6:4–9"},
+                {"id": "covenant-law-q2", "type": "multiple_choice", "prompt": "In Deuteronomy 10:12–22, which reading best accounts for both Israel's devotion to God and the command to care for the vulnerable?", "options": ["Covenant loyalty is expressed in worship and concrete justice, including care for the sojourner", "The care instruction replaces the passage's call to worship", "The passage describes private spirituality without community obligations", "The sojourner is mentioned only as an illustration unrelated to the command"], "correct_index": 0, "explanation": "The passage joins reverence for God with ethical conduct and recalls Israel's own experience as a vulnerable people.", "reference": "Deuteronomy 10:12–22"},
+                {"id": "covenant-law-q3", "type": "multiple_choice", "prompt": "What is the strongest reason not to read a biblical command as an isolated slogan?", "options": ["Its audience, covenant framework, and literary neighbors can define its scope and purpose", "Commands have no meaning unless a modern reader supplies one", "The surrounding verses always cancel the command", "A command's meaning is determined only by the reader's current preference"], "correct_index": 0, "explanation": "Context supplies evidence for whom the command addresses and what role it plays in the passage.", "reference": "Deuteronomy 6:4–9; 10:12–22"},
+                {"id": "covenant-law-q4", "type": "multiple_choice", "prompt": "Which statement most carefully distinguishes interpretation from application?", "options": ["Interpretation asks what the passage communicates in context; application explains a justified response now", "Interpretation is personal opinion, while application is the passage's grammar", "Application should be decided before identifying the original audience", "Interpretation and application are unrelated tasks"], "correct_index": 0, "explanation": "Application depends on a contextual reading and should show how the response follows from it.", "reference": "Deuteronomy 10:12–22"}
+              ]
+            },
+            {
+              "id": "covenant-law-lesson-2",
+              "title": "Covenant renewal and prophetic critique",
+              "introduction": "Biblical writers revisit covenant language to call communities to account. Compare the stated covenant obligations with the social practices criticized by the prophets.",
+              "objectives": ["Compare covenant ideals with prophetic criticism.", "Use later biblical texts without erasing their original settings."],
+              "content": [
+                "The prophets often address injustice, false security, and disordered worship in specific historical moments. Their criticism is not a rejection of the covenant; it frequently appeals to what covenant faithfulness requires.",
+                "Jeremiah 31:31–34 uses new-covenant language in a setting of judgment and hope. Read the promise in its own chapter before drawing connections to later Christian texts. Note what the passage explicitly promises and what remains an interpretive conclusion.",
+                "When comparing passages, record both continuity and difference. Shared words can signal a relationship, but they do not make two passages identical in audience, historical situation, or immediate purpose."
+              ],
+              "scripture_references": [
+                {"book_order": 24, "chapter": 31, "start_verse": 31, "end_verse": 34, "label": "Jeremiah 31:31–34"},
+                {"book_order": 30, "chapter": 5, "start_verse": 21, "end_verse": 24, "label": "Amos 5:21–24"}
+              ],
+              "key_terms": {"Prophetic critique": "A prophet's context-specific challenge to a community's conduct or claims.", "Continuity": "A meaningful connection between passages that still allows their differences to remain visible."},
+              "reflection_questions": ["What conduct does Amos criticize, and what does the passage call for instead?", "Which claims in Jeremiah 31 are explicit, and which connections require further argument?"],
+              "summary": "Prophetic texts use covenant concerns to confront particular communities. Compare passages carefully and distinguish explicit claims from later connections.",
+              "duration_minutes": 25,
+              "questions": [
+                {"id": "covenant-law-q5", "type": "multiple_choice", "prompt": "Amos 5:21–24 criticizes worship gatherings alongside what concern?", "options": ["The separation of religious observance from justice and righteousness", "The use of poetry in public prayer", "Israel's failure to build a new temple", "The absence of a royal procession"], "correct_index": 0, "explanation": "Amos contrasts rejected ritual with justice and righteousness, the ethical life the passage demands.", "reference": "Amos 5:21–24"},
+                {"id": "covenant-law-q6", "type": "multiple_choice", "prompt": "What is the most cautious way to connect Jeremiah 31:31–34 with a later biblical text?", "options": ["Establish Jeremiah's own setting and claims, then show textual evidence for the later connection", "Assume the later text cancels every detail of Jeremiah's setting", "Treat the phrase 'new covenant' as proof that the passages have identical audiences", "Avoid comparing passages that share important language"], "correct_index": 0, "explanation": "Sound comparison respects each passage's context while examining evidence for their relationship.", "reference": "Jeremiah 31:31–34"},
+                {"id": "covenant-law-q7", "type": "multiple_choice", "prompt": "Which conclusion is directly supported by Amos 5:21–24?", "options": ["The prophet rejects worship that coexists with injustice", "Every form of gathered worship is forbidden in every circumstance", "The passage gives a complete account of Israel's sacrificial system", "Justice is a substitute for knowing the passage's historical context"], "correct_index": 0, "explanation": "The passage specifically rejects the community's worship in the context of its failure to practice justice.", "reference": "Amos 5:21–24"},
+                {"id": "covenant-law-q8", "type": "multiple_choice", "prompt": "When two passages share covenant language, what should a student test before claiming they mean exactly the same thing?", "options": ["Their speakers, audiences, historical settings, literary purposes, and wording", "Only whether their chapter numbers match", "Whether one interpretation is easier to apply", "Whether both passages contain a command"], "correct_index": 0, "explanation": "Shared language invites comparison but does not remove differences in context and purpose.", "reference": "Jeremiah 31:31–34; Amos 5:21–24"}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prophets-judgment-hope",
+      "title": "The Prophets: Judgment and Hope",
+      "description": "Analyze prophetic poetry, symbolic action, historical setting, and the movement from warning to hope without flattening each prophet into a prediction list.",
+      "level": "advanced",
+      "category": "Prophetic Books",
+      "duration_minutes": 100,
+      "objectives": ["Recognize prophetic speech forms and audience.", "Interpret images in their literary and historical settings.", "Distinguish a text's warning, promise, and later interpretation."],
+      "modules": [
+        {
+          "id": "prophets-module-1",
+          "title": "Prophetic speech in context",
+          "description": "Read prophetic texts as crafted addresses to real communities, paying attention to accusation, imagery, and hope.",
+          "lessons": [
+            {
+              "id": "prophets-lesson-1",
+              "title": "Prophetic poetry and public justice",
+              "introduction": "Prophetic books contain poetry, narrative, speeches, and symbolic actions. Identify the form and audience before treating an image as a literal forecast.",
+              "objectives": ["Identify the target and charge in a prophetic oracle.", "Explain how poetry contributes to the force of a warning."],
+              "content": [
+                "Isaiah 1 addresses a community whose religious activity is presented alongside injustice. Its imagery and courtroom-like speech intensify the accusation; the surrounding chapter is essential for identifying the problem being confronted.",
+                "Prophetic poetry can compress, repeat, contrast, and picture an argument. A metaphor should first be read as part of that argument, not converted automatically into a one-to-one prediction about a modern event.",
+                "A disciplined reading names the historical audience where the text supplies it, marks uncertainty where details are debated, and distinguishes the passage's central claim from a later theological use."
+              ],
+              "scripture_references": [
+                {"book_order": 23, "chapter": 1, "start_verse": 10, "end_verse": 20, "label": "Isaiah 1:10–20"},
+                {"book_order": 30, "chapter": 5, "start_verse": 1, "end_verse": 7, "label": "Amos 5:1–7"}
+              ],
+              "key_terms": {"Oracle": "A prophetic message delivered to a particular audience or situation.", "Metaphor": "A figure of speech that uses an image to communicate an argument or comparison."},
+              "reflection_questions": ["Who is being addressed in Isaiah 1, and what actions are criticized?", "How does the vineyard image in Isaiah 5 shape the accusation?"],
+              "summary": "Read prophetic poetry as a context-shaped argument: identify its audience, form, images, and ethical or theological claim.",
+              "duration_minutes": 25,
+              "questions": [
+                {"id": "prophets-q1", "type": "multiple_choice", "prompt": "In Isaiah 1:10–20, what makes it inadequate to read the passage as a rejection of worship in every circumstance?", "options": ["The chapter links rejected worship to the audience's injustice and calls for changed conduct", "The passage contains no reference to worship", "The prophet is addressing a foreign army rather than Judah", "The passage explicitly says justice is unrelated to worship"], "correct_index": 0, "explanation": "The oracle indicts worship practiced alongside wrongdoing and calls the community to cease evil and seek justice.", "reference": "Isaiah 1:10–20"},
+                {"id": "prophets-q2", "type": "multiple_choice", "prompt": "What should a reader do first with an image such as Isaiah's vineyard in chapter 5?", "options": ["Trace how the image functions in the surrounding poem and identify the charge it supports", "Assign each feature to a modern nation", "Treat the image as a technical description of agriculture only", "Ignore the poem's audience and read the image independently"], "correct_index": 0, "explanation": "The surrounding poem interprets the vineyard image and identifies the injustice at issue.", "reference": "Isaiah 5:1–7"},
+                {"id": "prophets-q3", "type": "multiple_choice", "prompt": "Which approach best distinguishes prophetic text from a prediction chart?", "options": ["Read each oracle in its form, audience, and book context before assessing later connections", "Assume every image encodes a date", "Remove all historical references to make the text universal", "Use a modern event to determine the original meaning"], "correct_index": 0, "explanation": "Contextual reading accounts for the text's initial communication and evaluates later applications separately.", "reference": "Isaiah 1:10–20; 5:1–7"},
+                {"id": "prophets-q4", "type": "multiple_choice", "prompt": "If a prophetic text's historical setting is uncertain, what is the most responsible course?", "options": ["State what the text supports and label debated reconstructions as uncertain", "Choose the most dramatic reconstruction and present it as fact", "Ignore every historical clue in the book", "Replace the text's claims with a modern application"], "correct_index": 0, "explanation": "Careful study separates textual evidence from conclusions that remain debated.", "reference": "Isaiah 1:10–20"}
+              ]
+            },
+            {
+              "id": "prophets-lesson-2",
+              "title": "Exile, restoration, and prophetic hope",
+              "introduction": "Prophetic hope is often spoken into crisis. Compare the warning and promise in a text instead of treating hope as an escape from the historical problem.",
+              "objectives": ["Trace the relationship between judgment and hope.", "Read restoration language without erasing its first audience."],
+              "content": [
+                "Ezekiel 36:22–28 presents restoration in terms of God's action, cleansing, a new heart, and renewed life in the land. The passage addresses Israel's situation and gives theological meaning to restoration.",
+                "The prophets' hope does not make their criticism incidental. Warning and promise belong together: a community is confronted with consequences, yet the text also imagines renewal beyond present failure.",
+                "When a later reader draws a connection to another part of Scripture, compare the wording and theme while keeping the first audience visible. This approach allows canonical interpretation without claiming that every detail has only one possible fulfillment."
+              ],
+              "scripture_references": [
+                {"book_order": 26, "chapter": 36, "start_verse": 22, "end_verse": 28, "label": "Ezekiel 36:22–28"},
+                {"book_order": 24, "chapter": 31, "start_verse": 31, "end_verse": 34, "label": "Jeremiah 31:31–34"}
+              ],
+              "key_terms": {"Restoration": "Renewal described in response to a community's crisis or loss.", "Canonical reading": "Reading a passage in conversation with other biblical writings while preserving its own context."},
+              "reflection_questions": ["Which actions does Ezekiel attribute to God, and what outcome follows?", "How can a later connection be explored without ignoring the passage's first audience?"],
+              "summary": "Prophetic hope responds to real crisis. Read its promised renewal alongside the warning and historical setting that give it meaning.",
+              "duration_minutes": 25,
+              "questions": [
+                {"id": "prophets-q5", "type": "multiple_choice", "prompt": "In Ezekiel 36:22–28, why does the text say restoration occurs?", "options": ["For God's name, with cleansing and renewed life described as God's work", "Because Israel's exile is denied to have happened", "Because the people independently earn the land by military strength", "Because the prophet abandons the covenant theme"], "correct_index": 0, "explanation": "The passage explicitly grounds restoration in God's concern for the divine name and describes cleansing and renewal.", "reference": "Ezekiel 36:22–28"},
+                {"id": "prophets-q6", "type": "multiple_choice", "prompt": "Which statement best preserves the relationship between prophetic judgment and hope?", "options": ["Hope answers a real crisis without making the preceding critique meaningless", "Hope proves that the warning was only figurative", "Judgment and hope cannot appear in the same prophetic book", "A promise should be read without its audience or setting"], "correct_index": 0, "explanation": "The prophetic message can confront failure and announce renewal in response to it.", "reference": "Ezekiel 36:22–28"},
+                {"id": "prophets-q7", "type": "multiple_choice", "prompt": "A reader connects Ezekiel's new-heart language with another biblical text. What should the reader do to make the case carefully?", "options": ["Compare the actual wording and themes, then explain both passages' distinct contexts", "Assume shared vocabulary proves identical circumstances", "Discard Ezekiel's audience once a later text is found", "Avoid citing the passages because comparison is never valid"], "correct_index": 0, "explanation": "A sound canonical connection presents textual evidence and respects the differences between passages.", "reference": "Ezekiel 36:22–28; Jeremiah 31:31–34"},
+                {"id": "prophets-q8", "type": "multiple_choice", "prompt": "Which reading most clearly overstates Ezekiel 36:22–28?", "options": ["Claiming that every detail directly predicts a specific modern political event without showing textual evidence", "Noting that the text speaks of cleansing and renewed life", "Observing that the passage addresses Israel", "Explaining that the text attributes restoration to God"], "correct_index": 0, "explanation": "A specific modern identification requires argument and should not be presented as an explicit claim without evidence.", "reference": "Ezekiel 36:22–28"}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paul-letters-argument",
+      "title": "Paul's Letters: Argument and Community",
+      "description": "Study how Paul's letters build arguments for particular communities, and practice reading disputed claims with their rhetorical and pastoral context intact.",
+      "level": "advanced",
+      "category": "New Testament Letters",
+      "duration_minutes": 100,
+      "objectives": ["Map an argument across paragraphs rather than isolating a sentence.", "Identify the pastoral question a letter addresses.", "Distinguish Paul's stated claim from a reader's inference."],
+      "modules": [
+        {
+          "id": "paul-letters-module-1",
+          "title": "Argument, audience, and response",
+          "description": "Follow a letter's reasoning step by step and test interpretations against its community setting.",
+          "lessons": [
+            {
+              "id": "paul-letters-lesson-1",
+              "title": "Follow the argument across a letter",
+              "introduction": "Paul's letters respond to communities and questions. A difficult sentence should be read within the argument that leads to it and the response that follows.",
+              "objectives": ["Identify the question under discussion in a passage.", "Trace claims, reasons, and conclusions across a paragraph."],
+              "content": [
+                "Romans 3:21–31 develops an argument about God's righteousness, faith, boasting, and the law. Read the transition from the preceding discussion and notice how Paul's questions in the following verses qualify the claims.",
+                "A useful outline marks each assertion, its stated reason, and any objection Paul anticipates. Do not make a single phrase carry a conclusion that the whole paragraph does not support.",
+                "Interpretive disagreements should be described fairly. State what the passage clearly says, identify the point on which readings differ, and avoid treating a debated inference as if it were a direct quotation from the text."
+              ],
+              "scripture_references": [
+                {"book_order": 45, "chapter": 3, "start_verse": 21, "end_verse": 31, "label": "Romans 3:21–31"},
+                {"book_order": 45, "chapter": 4, "start_verse": 1, "end_verse": 8, "label": "Romans 4:1–8"}
+              ],
+              "key_terms": {"Rhetorical question": "A question used to advance or test an argument rather than simply request information.", "Inference": "A conclusion drawn from evidence that the passage may imply without stating word for word."},
+              "reflection_questions": ["Where does Paul's argument shift from claim to anticipated objection?", "Which conclusions are explicit, and which require interpretation?"],
+              "summary": "Follow Paul's reasoning across paragraphs, attend to the community's question, and label inferences as inferences.",
+              "duration_minutes": 25,
+              "questions": [
+                {"id": "paul-letters-q1", "type": "multiple_choice", "prompt": "Why should Romans 3:21–31 be read with Romans 4:1–8?", "options": ["The following argument develops the discussion of boasting, faith, and Abraham", "Chapter 4 changes the subject to an unrelated community", "A chapter boundary proves the argument is complete", "Romans 4 repeats the same words and adds no reasoning"], "correct_index": 0, "explanation": "The subsequent discussion continues and develops Paul's reasoning about faith and boasting.", "reference": "Romans 3:21–31; 4:1–8"},
+                {"id": "paul-letters-q2", "type": "multiple_choice", "prompt": "Which method best reconstructs Paul's argument in a difficult paragraph?", "options": ["Mark claims, supporting reasons, questions or objections, and conclusions in sequence", "Select the sentence that best matches a prior belief", "Ignore conjunctions because they do not shape reasoning", "Read each verse as a separate proverb"], "correct_index": 0, "explanation": "Tracking the sequence of claims and responses keeps interpretation accountable to the paragraph's structure.", "reference": "Romans 3:21–31"},
+                {"id": "paul-letters-q3", "type": "multiple_choice", "prompt": "How should a teacher present a disputed inference from Romans?", "options": ["Separate the text's explicit wording from the reasoning that supports the inference", "Call the inference an explicit quotation", "Avoid explaining the evidence for the inference", "Say disagreement proves the passage has no meaning"], "correct_index": 0, "explanation": "Clear teaching distinguishes what the text states from conclusions readers draw from it.", "reference": "Romans 3:21–31; 4:1–8"},
+                {"id": "paul-letters-q4", "type": "multiple_choice", "prompt": "What is the best reason to notice Paul's questions in Romans 3:27–31?", "options": ["They reveal objections and distinctions that shape the argument's conclusion", "Questions always introduce a new unrelated topic", "Questions should be ignored when the passage contains doctrine", "They show that the preceding claims are merely rhetorical and false"], "correct_index": 0, "explanation": "The questions help Paul address implications and clarify how the argument relates to the law.", "reference": "Romans 3:27–31"}
+              ]
+            },
+            {
+              "id": "paul-letters-lesson-2",
+              "title": "Community disputes and Christian freedom",
+              "introduction": "Some Pauline passages address concrete disagreements. Read the counsel in its stated situation before turning it into a rule that ignores the people involved.",
+              "objectives": ["Identify the dispute described in a letter.", "Explain how love and community shape Paul's reasoning about freedom."],
+              "content": [
+                "In 1 Corinthians 8, Paul responds to a question involving food associated with idols. He acknowledges knowledge but tests how its use affects another person's conscience and the community's wellbeing.",
+                "The argument is not simply that every disputed practice is harmless or that every concern must be settled identically. Paul reasons from allegiance to God, knowledge, love, and responsibility toward another person.",
+                "When applying the passage, identify what parallels the Corinthian situation and what differs. A thoughtful application explains the principle and considers affected people instead of using 'freedom' to end the discussion."
+              ],
+              "scripture_references": [
+                {"book_order": 46, "chapter": 8, "start_verse": 1, "end_verse": 13, "label": "1 Corinthians 8:1–13"},
+                {"book_order": 48, "chapter": 5, "start_verse": 13, "end_verse": 26, "label": "Galatians 5:13–26"}
+              ],
+              "key_terms": {"Conscience": "A person's moral awareness or judgment, which the passage treats as part of a community concern.", "Christian freedom": "Freedom discussed in relation to service, love, and responsibility rather than self-assertion alone."},
+              "reflection_questions": ["Whose wellbeing does Paul ask knowledgeable believers to consider?", "What would a reasoned present-day application need to explain?"],
+              "summary": "Paul discusses freedom within community: knowledge is tested by love and responsibility for others.",
+              "duration_minutes": 25,
+              "questions": [
+                {"id": "paul-letters-q5", "type": "multiple_choice", "prompt": "In 1 Corinthians 8, what consideration qualifies the use of knowledge?", "options": ["Whether the action harms another believer's conscience and whether love builds up", "Whether the knowledgeable person can win an argument", "Whether every practice is automatically permitted", "Whether community effects can be ignored"], "correct_index": 0, "explanation": "Paul explicitly contrasts knowledge that can puff up with love that builds up and considers another person's conscience.", "reference": "1 Corinthians 8:1–13"},
+                {"id": "paul-letters-q6", "type": "multiple_choice", "prompt": "Which application best reflects Paul's reasoning in 1 Corinthians 8?", "options": ["Explain the relevant principle and consider the effect on people in the actual situation", "Use personal freedom to silence anyone with a concern", "Assume every modern dispute is identical to Corinth", "Conclude that the passage discusses only food and no ethical principle"], "correct_index": 0, "explanation": "Paul's reasoning includes the specific dispute and the community responsibilities that inform his response.", "reference": "1 Corinthians 8:1–13"},
+                {"id": "paul-letters-q7", "type": "multiple_choice", "prompt": "What distinction is essential when moving from Corinth's food dispute to a modern ethical question?", "options": ["Separate the ancient practice from the reasoning Paul gives, then demonstrate a meaningful analogy", "Assume any modern practice mentioned in a debate is identical", "Ignore the Corinthian situation and apply a slogan", "Require a modern question to use the same vocabulary before learning from the passage"], "correct_index": 0, "explanation": "Application should show how the text's reasoning relates to the new situation rather than assume equivalence.", "reference": "1 Corinthians 8:1–13; Galatians 5:13–26"},
+                {"id": "paul-letters-q8", "type": "multiple_choice", "prompt": "Galatians 5:13 warns against using freedom for what purpose?", "options": ["Self-indulgence, instead calling the community to serve one another through love", "Care for neighbors", "The Spirit's guidance", "Every form of service"], "correct_index": 0, "explanation": "Paul contrasts self-indulgence with serving one another in love.", "reference": "Galatians 5:13–26"}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wisdom-poetry-lament",
+      "title": "Wisdom, Poetry, and Lament",
+      "description": "Read biblical poems and wisdom texts with attention to parallelism, speaker, genre, and the limits of generalizing from one voice.",
+      "level": "advanced",
+      "category": "Wisdom Literature",
+      "duration_minutes": 100,
+      "objectives": ["Recognize poetic structure and speaker.", "Distinguish wisdom observations from unconditional guarantees.", "Interpret lament as faithful speech within a relationship with God."],
+      "modules": [
+        {
+          "id": "wisdom-poetry-module-1",
+          "title": "Poetic form and honest speech",
+          "description": "Practice reading poetry as poetry and wisdom as carefully framed instruction rather than a universal formula.",
+          "lessons": [
+            {
+              "id": "wisdom-poetry-lesson-1",
+              "title": "Parallelism, image, and speaker",
+              "introduction": "Biblical poetry uses repeated and contrasting lines, images, and changes of speaker. Attend to these features before paraphrasing a poem as a flat list of claims.",
+              "objectives": ["Describe how paired lines develop an idea.", "Identify the speaker and movement of a wisdom poem."],
+              "content": [
+                "Psalm 1 contrasts two paths through images of rootedness and chaff. Its parallel structure and concluding contrast create a portrait of flourishing and instability; the poem is not a mechanical guarantee that every faithful person will avoid suffering.",
+                "Wisdom literature teaches through observations, poetry, dialogue, and reflection. Ask who is speaking, what comparison is made, and how the poem's conclusion relates to its opening.",
+                "Interpret images by their role in the poem. A tree or storm can carry theological meaning without becoming a literal prediction about every reader's circumstances."
+              ],
+              "scripture_references": [
+                {"book_order": 19, "chapter": 1, "start_verse": 1, "end_verse": 6, "label": "Psalm 1:1–6"},
+                {"book_order": 20, "chapter": 8, "start_verse": 1, "end_verse": 11, "label": "Proverbs 8:1–11"}
+              ],
+              "key_terms": {"Parallelism": "A poetic relationship between lines, such as repetition, contrast, or development.", "Wisdom saying": "A concise teaching that guides life but should be read within its genre and context."},
+              "reflection_questions": ["How do the paired images in Psalm 1 build the poem's contrast?", "What would be lost by treating the poem as a guarantee of material success?"],
+              "summary": "Poetic structure shapes meaning. Identify speaker, image, and line relationships before turning wisdom poetry into a universal formula.",
+              "duration_minutes": 25,
+              "questions": [
+                {"id": "wisdom-poetry-q1", "type": "multiple_choice", "prompt": "What does the tree-and-chaff contrast in Psalm 1 primarily accomplish?", "options": ["It poetically contrasts stability and rootedness with instability", "It gives agricultural instructions for every season", "It proves faithful people never experience grief", "It changes the psalm into a historical narrative"], "correct_index": 0, "explanation": "The images develop the poem's contrast between two ways and their outcomes.", "reference": "Psalm 1:1–6"},
+                {"id": "wisdom-poetry-q2", "type": "multiple_choice", "prompt": "Which reading overstates Psalm 1?", "options": ["Claiming the poem guarantees that every faithful person will have uninterrupted prosperity", "Noting that the poem contrasts two paths", "Observing the tree and chaff images", "Reading verse 6 as the poem's conclusion"], "correct_index": 0, "explanation": "A poetic portrait should not be turned into an exceptionless promise beyond the psalm's wording and genre.", "reference": "Psalm 1:1–6"},
+                {"id": "wisdom-poetry-q3", "type": "multiple_choice", "prompt": "When two poetic lines echo one another, what should a reader examine?", "options": ["Whether the second line repeats, contrasts with, or develops the first", "Whether both lines must have identical meanings", "Whether a line can be detached from the poem", "Whether poetic form removes the need for context"], "correct_index": 0, "explanation": "Parallel lines can reinforce, contrast, or extend an idea; their relationship matters.", "reference": "Psalm 1:1–6; Proverbs 8:1–11"},
+                {"id": "wisdom-poetry-q4", "type": "multiple_choice", "prompt": "Which evidence most helps identify the function of an image in a wisdom poem?", "options": ["Its relationship to the speaker, neighboring lines, and poem's movement", "A modern dictionary definition alone", "An assumption that every image is literal", "The image's popularity outside the Bible"], "correct_index": 0, "explanation": "Literary context and speaker show how an image serves the poem's argument or portrait.", "reference": "Psalm 1:1–6"}
+              ]
+            },
+            {
+              "id": "wisdom-poetry-lesson-2",
+              "title": "Lament, protest, and faithful dialogue",
+              "introduction": "Job's speeches and the Psalms of lament model speech that includes pain, questions, and appeal. Read each voice within the book's structure rather than treating every line as the narrator's final verdict.",
+              "objectives": ["Distinguish a character's speech from a book's final evaluation.", "Describe the movement of a lament or wisdom dialogue."],
+              "content": [
+                "Job 38 begins with God's response to Job from the whirlwind. The questions about creation challenge the limits of human perspective, but they should not be reduced to a simple claim that suffering is always deserved.",
+                "The book includes speeches by Job, his friends, and God, along with narrative framing. A speaker's claim must be evaluated in light of who says it, what prompted it, and how the book responds.",
+                "Lament can name anguish while continuing to address God. Its presence in Scripture cautions against silencing grief with a proverb applied outside its proper scope."
+              ],
+              "scripture_references": [
+                {"book_order": 18, "chapter": 38, "start_verse": 1, "end_verse": 18, "label": "Job 38:1–18"},
+                {"book_order": 18, "chapter": 42, "start_verse": 1, "end_verse": 6, "label": "Job 42:1–6"}
+              ],
+              "key_terms": {"Lament": "Prayer or poetry that voices grief, protest, or need before God.", "Narrative frame": "The prose setting that introduces or evaluates speeches and events in a book."},
+              "reflection_questions": ["How does Job 38 redirect the discussion without explaining every cause of suffering?", "What changes when a statement is spoken by a character rather than the narrator?"],
+              "summary": "Read wisdom dialogue with attention to speaker and book structure; lament and questions are part of Scripture's faithful vocabulary.",
+              "duration_minutes": 25,
+              "questions": [
+                {"id": "wisdom-poetry-q5", "type": "multiple_choice", "prompt": "Why should Job's friends' speeches not automatically be treated as the book's teaching?", "options": ["They are character speeches that must be read with the narrative's evaluation", "They are the only words in the book", "Every character always speaks for the narrator", "The book contains no response to their claims"], "correct_index": 0, "explanation": "The speeches belong to characters, and the narrative framing helps readers assess their claims.", "reference": "Job 38:1–18; 42:1–6"},
+                {"id": "wisdom-poetry-q6", "type": "multiple_choice", "prompt": "What is a careful conclusion from God's questions in Job 38?", "options": ["They challenge Job's limited perspective through creation imagery without giving a simple formula for every sufferer's pain", "They state that every person who suffers is guilty of a hidden offense", "They explain every event in Job's life in chronological detail", "They forbid people from voicing grief"], "correct_index": 0, "explanation": "The speech confronts limits of human knowledge and should not be made into an unsupported explanation of all suffering.", "reference": "Job 38:1–18"},
+                {"id": "wisdom-poetry-q7", "type": "multiple_choice", "prompt": "Which practice best respects the structure of Job?", "options": ["Track who is speaking and compare each speech with the prose frame and later response", "Collect every speech into one voice", "Ignore the ending when interpreting the friends", "Assume every statement has equal authority regardless of speaker"], "correct_index": 0, "explanation": "Speaker and narrative framing are essential to interpreting a dialogue book.", "reference": "Job 38:1–18; 42:1–6"},
+                {"id": "wisdom-poetry-q8", "type": "multiple_choice", "prompt": "What does the presence of lament in Scripture most directly demonstrate?", "options": ["Faithful speech can include grief and appeal rather than only confident explanation", "Every lament must end with a complete explanation", "Questions to God are absent from biblical prayer", "Grief is always presented as evidence of guilt"], "correct_index": 0, "explanation": "Biblical lament gives language to pain and address to God without requiring a simplistic explanation.", "reference": "Job 38:1–18"}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "biblical-theology-presence",
+      "title": "Biblical Theology: Presence and New Creation",
+      "description": "Trace themes of divine presence, temple, and creation across selected biblical texts while respecting each book's distinct voice and historical setting.",
+      "level": "specialized",
+      "category": "Biblical Theology",
+      "duration_minutes": 110,
+      "objectives": ["Trace a theme across multiple books with textual evidence.", "Distinguish thematic connection from identical meaning.", "Explain how Revelation uses imagery to shape hope."],
+      "modules": [
+        {
+          "id": "biblical-theology-module-1",
+          "title": "Presence from creation to renewal",
+          "description": "Build a thematic reading from specific passages rather than imposing a single outline on every biblical book.",
+          "lessons": [
+            {
+              "id": "biblical-theology-lesson-1",
+              "title": "Creation, sanctuary, and presence",
+              "introduction": "Biblical theology follows themes through texts while preserving their original settings. Compare what each passage says before describing a larger pattern.",
+              "objectives": ["Identify presence language in distinct passages.", "Support a cross-book theme with explicit textual evidence."],
+              "content": [
+                "Genesis 1 presents creation through an ordered sequence and repeated evaluations. Exodus 25:8–9 describes a sanctuary in Israel's wilderness setting. These passages are not interchangeable; comparison should begin with their distinct claims.",
+                "John 1:14 uses language of dwelling among people in a theological introduction to Jesus. Readers may connect this wording with earlier sanctuary themes, but should show the textual basis and explain how John's context shapes the connection.",
+                "A thematic study works inductively: observe repeated words and images, note changes, and state the limits of the claim. A theme is stronger when it is supported by multiple passages and does not erase their differences."
+              ],
+              "scripture_references": [
+                {"book_order": 1, "chapter": 1, "start_verse": 1, "end_verse": 5, "label": "Genesis 1:1–5"},
+                {"book_order": 2, "chapter": 25, "start_verse": 8, "end_verse": 9, "label": "Exodus 25:8–9"},
+                {"book_order": 43, "chapter": 1, "start_verse": 14, "end_verse": 18, "label": "John 1:14–18"}
+              ],
+              "key_terms": {"Biblical theology": "The study of theological themes as they develop across biblical writings.", "Intertextual connection": "A proposed relationship between texts supported by wording, imagery, or shared themes."},
+              "reflection_questions": ["What does each passage say about presence in its own setting?", "Which specific words or images support a connection between John 1 and earlier texts?"],
+              "summary": "Trace themes with evidence: describe each passage on its own before proposing a cross-book pattern.",
+              "duration_minutes": 30,
+              "questions": [
+                {"id": "biblical-theology-q1", "type": "multiple_choice", "prompt": "What is the strongest first step when tracing a theme across Genesis, Exodus, and John?", "options": ["Describe each passage's own claims and setting before proposing a relationship", "Assume all three passages use the same genre and purpose", "Begin with a conclusion and select only matching phrases", "Ignore differences in wording because themes are broad"], "correct_index": 0, "explanation": "Inductive comparison establishes what each passage says before constructing a wider theological pattern.", "reference": "Genesis 1:1–5; Exodus 25:8–9; John 1:14–18"},
+                {"id": "biblical-theology-q2", "type": "multiple_choice", "prompt": "What textual detail may support a proposed link between John 1:14 and sanctuary themes?", "options": ["The language of dwelling among people, considered within John's own context", "The fact that both passages have chapter 1", "A claim that the passages use identical vocabulary in every translation", "The absence of any difference between creation and incarnation"], "correct_index": 0, "explanation": "The dwelling language can support a connection, provided the argument also attends to John's context.", "reference": "Exodus 25:8–9; John 1:14–18"},
+                {"id": "biblical-theology-q3", "type": "multiple_choice", "prompt": "Which statement shows the clearest distinction between observation and thematic conclusion?", "options": ["Observation identifies words and claims in a passage; a thematic conclusion explains a supported relationship among passages", "Observation begins with a complete doctrine; conclusion removes the text", "Observation and interpretation are identical and require no evidence", "A theme is established whenever two books share a topic"], "correct_index": 0, "explanation": "A thematic conclusion builds on observations and must explain the evidence connecting texts.", "reference": "Genesis 1:1–5; Exodus 25:8–9; John 1:14–18"},
+                {"id": "biblical-theology-q4", "type": "multiple_choice", "prompt": "When a translation uses different English wording for a repeated biblical image, what should a student do?", "options": ["Compare the wording and context in the chosen translations before claiming a verbal link", "Assume every similar idea is the same original term", "Ignore context because thematic study is only about vocabulary", "Treat one English rendering as proof of the entire theme"], "correct_index": 0, "explanation": "A cross-text claim should be based on careful textual comparison rather than an assumed identical rendering.", "reference": "John 1:14–18"}
+              ]
+            },
+            {
+              "id": "biblical-theology-lesson-2",
+              "title": "New creation and the shape of hope",
+              "introduction": "Revelation communicates through images drawn from Scripture. Read the vision as a literary and theological message of hope, not as a diagram whose every feature maps mechanically to a present event.",
+              "objectives": ["Identify imagery and explicit claims in Revelation 21.", "Explain how earlier creation language informs a later vision."],
+              "content": [
+                "Revelation 21:1–5 depicts a new heaven and a new earth, the holy city, and God dwelling with people. The vision uses symbolic language while making concrete claims about the end of death, mourning, crying, and pain.",
+                "The passage's references to a new creation invite comparison with Genesis, but Revelation uses its own apocalyptic genre and places the image within a vision of final renewal. Similar words do not make the settings identical.",
+                "A careful interpretation distinguishes the image, the passage's stated hope, and speculation about a timetable. It asks how the vision would encourage its audience and avoids presenting an interpretive chart as the text itself."
+              ],
+              "scripture_references": [
+                {"book_order": 66, "chapter": 21, "start_verse": 1, "end_verse": 5, "label": "Revelation 21:1–5"},
+                {"book_order": 1, "chapter": 1, "start_verse": 1, "end_verse": 5, "label": "Genesis 1:1–5"}
+              ],
+              "key_terms": {"Apocalyptic imagery": "Visionary images that communicate theological meaning in apocalyptic writing.", "New creation": "The renewal described in Revelation's vision of a new heaven and earth."},
+              "reflection_questions": ["Which claims in Revelation 21:1–5 are explicit?", "How does the vision's genre affect the way you read its images?"],
+              "summary": "Revelation's vision offers hope of God's presence and the end of suffering. Read its symbols with genre awareness and textual restraint.",
+              "duration_minutes": 30,
+              "questions": [
+                {"id": "biblical-theology-q5", "type": "multiple_choice", "prompt": "Which statement is explicit in Revelation 21:1–5?", "options": ["God will dwell with people, and death and mourning will be no more", "The vision supplies a dated timetable for every modern event", "The new city is described as a military map", "The passage says creation language has no theological meaning"], "correct_index": 0, "explanation": "The passage directly names God's dwelling with people and the removal of death, mourning, crying, and pain.", "reference": "Revelation 21:1–5"},
+                {"id": "biblical-theology-q6", "type": "multiple_choice", "prompt": "How should the relationship between Genesis 1 and Revelation 21 be described?", "options": ["As a meaningful creation-and-renewal connection that preserves each text's distinct genre and setting", "As proof that both passages are identical accounts of the same moment", "As an accidental similarity that cannot be discussed", "As evidence that Revelation should be read without its own vision context"], "correct_index": 0, "explanation": "The texts can be compared thematically while preserving their distinct literary settings.", "reference": "Genesis 1:1–5; Revelation 21:1–5"},
+                {"id": "biblical-theology-q7", "type": "multiple_choice", "prompt": "Which claim goes beyond Revelation 21:1–5 without further argument?", "options": ["Assigning the vision a precise modern date and event sequence from its imagery alone", "Noting the vision's hope of God's presence", "Observing that the text names the end of mourning", "Recognizing that it uses visionary imagery"], "correct_index": 0, "explanation": "The passage's images do not themselves provide a precise modern chronology.", "reference": "Revelation 21:1–5"},
+                {"id": "biblical-theology-q8", "type": "multiple_choice", "prompt": "What interpretive question best connects genre to audience in Revelation 21?", "options": ["How would this vision of renewal communicate hope to its hearers?", "Which current event must each image represent?", "How can symbolic language be removed from the passage?", "Why should the explicit promise be ignored in favor of a timeline?"], "correct_index": 0, "explanation": "Genre-aware interpretation asks how the vision's images and claims function for its audience.", "reference": "Revelation 21:1–5"}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

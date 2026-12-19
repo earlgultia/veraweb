@@ -1,0 +1,1488 @@
+{
+    "content_version":  1,
+    "courses":  [
+                    {
+                        "id":  "bible-foundations",
+                        "title":  "Bible Foundations",
+                        "description":  "Understand the Bible’s shape, story, genres, and place in Christian life. Learn to read each passage carefully and follow its connections across Scripture.",
+                        "level":  "beginner",
+                        "category":  "Bible Fundamentals",
+                        "duration_minutes":  100,
+                        "objectives":  [
+                                           "Describe the Bible’s major sections and genres.",
+                                           "Trace the broad story of creation, covenant, redemption, and renewal.",
+                                           "Practice reading a passage in its literary and historical setting."
+                                       ],
+                        "modules":  [
+                                        {
+                                            "id":  "bf-module-1",
+                                            "title":  "A library with one unfolding story",
+                                            "description":  "Explore the Bible’s collection of books and the story that connects them.",
+                                            "lessons":  [
+                                                            {
+                                                                "id":  "bf-lesson-1",
+                                                                "title":  "The Bible as a library",
+                                                                "introduction":  "The Bible is one collection, but it is not one kind of book. Learning its shape helps us read a poem as a poem, a letter as a letter, and a narrative as a narrative.",
+                                                                "objectives":  [
+                                                                                   "Name the Old and New Testaments.",
+                                                                                   "Recognize several biblical literary forms."
+                                                                               ],
+                                                                "content":  [
+                                                                                "The word testament refers to a covenant. Christians commonly describe the Bible’s two major collections as the Old Testament and the New Testament. The Old Testament contains law, history, poetry and wisdom, and prophetic books. The New Testament contains the Gospels, Acts, letters, and Revelation.",
+                                                                                "The books use different forms of writing. A proverb gives compact wisdom; a narrative tells events; a psalm uses poetic language; a letter addresses real communities. Genre shapes how we interpret a passage, while the passage’s own words and setting remain our guide."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  42,
+                                                                                                 "chapter":  24,
+                                                                                                 "start_verse":  44,
+                                                                                                 "end_verse":  49,
+                                                                                                 "label":  "Luke 24:44–49"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  55,
+                                                                                                 "chapter":  3,
+                                                                                                 "start_verse":  14,
+                                                                                                 "end_verse":  17,
+                                                                                                 "label":  "2 Timothy 3:14–17"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Testament":  "A covenant or solemn relationship; also the name for one of the Bible’s two major collections.",
+                                                                                  "Genre":  "A kind or form of writing, such as poetry, narrative, or a letter."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "Which kind of biblical writing do you find easiest to read?",
+                                                                                             "How might knowing a passage is poetry change the way you read it?"
+                                                                                         ],
+                                                                "summary":  "The Bible is a diverse library whose books use distinct forms of writing. Recognizing those forms helps readers attend to what each passage is doing.",
+                                                                "duration_minutes":  12,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "bf-q1",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "Which is a literary form found in the Bible?",
+                                                                                      "options":  [
+                                                                                                      "Poetry",
+                                                                                                      "Only legal codes",
+                                                                                                      "Only biographies",
+                                                                                                      "Only letters"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "The Bible includes poetry alongside law, narrative, letters, prophecy, and other forms.",
+                                                                                      "reference":  "Psalms; Luke 1:46–55"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "bf-q2",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "Every biblical book should be read as if it used the same literary form.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  1,
+                                                                                      "explanation":  "Different genres communicate in different ways. Readers should notice the form of the passage.",
+                                                                                      "reference":  "2 Timothy 3:14–17"
+                                                                                  }
+                                                                              ]
+                                                            },
+                                                            {
+                                                                "id":  "bf-lesson-2",
+                                                                "title":  "The Bible’s unfolding story",
+                                                                "introduction":  "The Bible’s many books tell a broad story of God and the world. This lesson introduces a helpful outline without flattening the details of individual books.",
+                                                                "objectives":  [
+                                                                                   "Outline several major movements in the biblical story.",
+                                                                                   "Explain how the Gospels present Jesus within that story."
+                                                                               ],
+                                                                "content":  [
+                                                                                "Genesis begins with creation and describes humanity’s broken relationship with God. The Old Testament then follows families and a people through covenant, rescue, land, kingship, exile, and hope. These accounts include faithfulness and failure; they should be read on their own terms rather than reduced to simple slogans.",
+                                                                                "The New Testament begins with Jesus’ life, teaching, death, and resurrection in the four Gospels. Acts describes the early spread of the Christian message, while letters teach and guide communities. Revelation uses vivid apocalyptic imagery to encourage faithful hope. Christians see these writings as connected to the earlier Scriptures."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  1,
+                                                                                                 "chapter":  12,
+                                                                                                 "start_verse":  1,
+                                                                                                 "end_verse":  3,
+                                                                                                 "label":  "Genesis 12:1–3"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  42,
+                                                                                                 "chapter":  24,
+                                                                                                 "start_verse":  25,
+                                                                                                 "end_verse":  27,
+                                                                                                 "label":  "Luke 24:25–27"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  66,
+                                                                                                 "chapter":  21,
+                                                                                                 "start_verse":  1,
+                                                                                                 "end_verse":  5,
+                                                                                                 "label":  "Revelation 21:1–5"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Covenant":  "A committed relationship established by God with people.",
+                                                                                  "Exile":  "The forced displacement of a people from their homeland; in the Bible, especially Israel’s exile under foreign powers."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "Which movement in this story would you like to study more closely?",
+                                                                                             "What questions arise when you read about both human failure and hope?"
+                                                                                         ],
+                                                                "summary":  "The biblical story moves through creation, covenant, rescue, loss, hope, and renewal. The Gospels place Jesus at the center of the New Testament’s witness.",
+                                                                "duration_minutes":  13,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "bf-q3",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "Which books give accounts of Jesus’ life and ministry?",
+                                                                                      "options":  [
+                                                                                                      "The Gospels",
+                                                                                                      "The Psalms",
+                                                                                                      "The minor prophets",
+                                                                                                      "The pastoral letters"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Matthew, Mark, Luke, and John are the four Gospels.",
+                                                                                      "reference":  "Matthew 1:1; Mark 1:1; Luke 1:1–4; John 20:30–31"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "bf-q4",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "Revelation uses vivid symbolic imagery.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Revelation is an example of apocalyptic writing that communicates through visions and symbols.",
+                                                                                      "reference":  "Revelation 1:1–3"
+                                                                                  }
+                                                                              ]
+                                                            }
+                                                        ]
+                                        },
+                                        {
+                                            "id":  "bf-module-2",
+                                            "title":  "Reading with care",
+                                            "description":  "Practice observing a text, asking context questions, and responding thoughtfully.",
+                                            "lessons":  [
+                                                            {
+                                                                "id":  "bf-lesson-3",
+                                                                "title":  "Context is part of meaning",
+                                                                "introduction":  "A verse belongs to a paragraph, a book, and a historical setting. Context keeps a reader from making a line say more—or something different—than its author intended.",
+                                                                "objectives":  [
+                                                                                   "Identify nearby context for a verse.",
+                                                                                   "Ask basic author, audience, and purpose questions."
+                                                                               ],
+                                                                "content":  [
+                                                                                "Begin by reading the sentences around a verse. Notice who is speaking, who is addressed, what question or event is in view, and how the paragraph develops. A sentence taken alone can sound like a universal promise when its context is addressing a particular situation.",
+                                                                                "Then consider the book as a whole. A Gospel tells its account of Jesus; a letter responds to a community; a prophet speaks within a time and place. Historical background can help, but uncertain details should be labeled as uncertain rather than treated as facts."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  44,
+                                                                                                 "chapter":  17,
+                                                                                                 "start_verse":  10,
+                                                                                                 "end_verse":  12,
+                                                                                                 "label":  "Acts 17:10–12"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  45,
+                                                                                                 "chapter":  15,
+                                                                                                 "start_verse":  3,
+                                                                                                 "end_verse":  4,
+                                                                                                 "label":  "Romans 15:3–4"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Context":  "The surrounding words, circumstances, and purpose that help clarify a passage.",
+                                                                                  "Audience":  "The people a biblical writer or speaker addresses."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "What changes when you read a verse together with the paragraph around it?",
+                                                                                             "Which questions about audience or setting can you ask before drawing a conclusion?"
+                                                                                         ],
+                                                                "summary":  "Read verses within their paragraphs and books. Ask who is speaking, to whom, and for what purpose before applying a passage.",
+                                                                "duration_minutes":  12,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "bf-q5",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "What is a useful first step when studying a verse?",
+                                                                                      "options":  [
+                                                                                                      "Read the surrounding paragraph",
+                                                                                                      "Ignore its book",
+                                                                                                      "Assume it answers every question",
+                                                                                                      "Skip unfamiliar words"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "The surrounding paragraph helps reveal the verse’s immediate subject and purpose.",
+                                                                                      "reference":  "Acts 17:10–12"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "bf-q6",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "Historical details that are uncertain should be presented as certain facts.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  1,
+                                                                                      "explanation":  "Careful study distinguishes what the text says from what readers infer or debate.",
+                                                                                      "reference":  "Luke 1:1–4"
+                                                                                  }
+                                                                              ]
+                                                            },
+                                                            {
+                                                                "id":  "bf-lesson-4",
+                                                                "title":  "Observation, interpretation, response",
+                                                                "introduction":  "A simple study rhythm can help readers move from noticing a passage to understanding it and responding with care.",
+                                                                "objectives":  [
+                                                                                   "Use observation, interpretation, and response as study steps.",
+                                                                                   "Separate a passage’s direct statement from personal application."
+                                                                               ],
+                                                                "content":  [
+                                                                                "Observation asks what the text says: repeated words, actions, contrasts, speakers, and structure. Interpretation asks what those details mean in their context. Compare your reading with the whole passage and its book; do not build a conclusion on a single word detached from its use.",
+                                                                                "Response asks how the passage should shape belief, character, or action today. Application should grow from the passage’s meaning rather than replace it. When Christians reach different conclusions, describe the disagreement fairly and identify what is clear, what is inferred, and what remains debated."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  16,
+                                                                                                 "chapter":  8,
+                                                                                                 "start_verse":  1,
+                                                                                                 "end_verse":  8,
+                                                                                                 "label":  "Nehemiah 8:1–8"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  59,
+                                                                                                 "chapter":  1,
+                                                                                                 "start_verse":  22,
+                                                                                                 "end_verse":  25,
+                                                                                                 "label":  "James 1:22–25"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Observation":  "Careful attention to details that are present in the text.",
+                                                                                  "Interpretation":  "Reasoning about what the text means in its context.",
+                                                                                  "Application":  "A thoughtful response to the meaning of a passage."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "What detail in a passage have you overlooked before?",
+                                                                                             "How can you tell the difference between what the text says and what you infer?"
+                                                                                         ],
+                                                                "summary":  "Observe the passage, interpret its meaning in context, then consider a response that follows from that meaning.",
+                                                                "duration_minutes":  13,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "bf-q7",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "Which sequence is a helpful Bible study rhythm?",
+                                                                                      "options":  [
+                                                                                                      "Observation, interpretation, response",
+                                                                                                      "Opinion, conclusion, proof-text",
+                                                                                                      "Application, then ignore context",
+                                                                                                      "Guess, debate, repeat"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Noticing the text before interpreting it helps keep application connected to what is written.",
+                                                                                      "reference":  "Nehemiah 8:1–8"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "bf-q8",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "A personal application should replace the passage’s meaning in its own context.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  1,
+                                                                                      "explanation":  "Application should grow from a careful understanding of the passage, not replace it.",
+                                                                                      "reference":  "James 1:22–25"
+                                                                                  }
+                                                                              ]
+                                                            }
+                                                        ]
+                                        }
+                                    ]
+                    },
+                    {
+                        "id":  "life-of-jesus",
+                        "title":  "The Life and Ministry of Jesus",
+                        "description":  "Study the Gospel accounts of Jesus’ identity, teaching, compassion, death, and resurrection while attending to each Gospel’s own perspective.",
+                        "level":  "intermediate",
+                        "category":  "Life and Ministry of Jesus",
+                        "duration_minutes":  110,
+                        "objectives":  [
+                                           "Locate major stages of Jesus’ ministry in the Gospels.",
+                                           "Explain themes found in Jesus’ teaching and actions.",
+                                           "Read Gospel passages with attention to their context."
+                                       ],
+                        "modules":  [
+                                        {
+                                            "id":  "lj-module-1",
+                                            "title":  "The kingdom and the people Jesus meets",
+                                            "description":  "Explore Jesus’ public ministry through his teaching, signs, and relationships.",
+                                            "lessons":  [
+                                                            {
+                                                                "id":  "lj-lesson-1",
+                                                                "title":  "Good news of God’s kingdom",
+                                                                "introduction":  "The Gospels present Jesus announcing God’s kingdom and inviting people to respond. His message is shown through both words and actions.",
+                                                                "objectives":  [
+                                                                                   "Describe the announcement in Mark 1.",
+                                                                                   "Connect Jesus’ teaching and actions without reducing the kingdom to one slogan."
+                                                                               ],
+                                                                "content":  [
+                                                                                "Mark summarizes Jesus’ opening announcement as the arrival of God’s kingdom and a call to repent and believe the good news. In the Gospels, kingdom language points to God’s reign; the surrounding stories show what that reign means through healing, forgiveness, teaching, and restored relationships.",
+                                                                                "Jesus’ parables invite listeners to consider the kingdom from unexpected angles. Their details matter, and not every detail needs a separate hidden meaning. Read each parable with its audience and the Gospel’s surrounding events in view."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  41,
+                                                                                                 "chapter":  1,
+                                                                                                 "start_verse":  14,
+                                                                                                 "end_verse":  20,
+                                                                                                 "label":  "Mark 1:14–20"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  40,
+                                                                                                 "chapter":  13,
+                                                                                                 "start_verse":  31,
+                                                                                                 "end_verse":  33,
+                                                                                                 "label":  "Matthew 13:31–33"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Kingdom of God":  "Language in the Gospels for God’s reign and activity; its meaning is clarified by each passage’s context.",
+                                                                                  "Parable":  "A short story or comparison used to invite reflection and communicate a teaching."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "What do Jesus’ actions in a Gospel passage show about God’s reign?",
+                                                                                             "Which details in a parable help you understand its point?"
+                                                                                         ],
+                                                                "summary":  "Jesus announces God’s kingdom and calls for a response. The Gospels show its significance through his teaching and ministry.",
+                                                                "duration_minutes":  14,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "lj-q1",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "In Mark 1:15, what response does Jesus call for?",
+                                                                                      "options":  [
+                                                                                                      "Repent and believe the good news",
+                                                                                                      "Build a temple",
+                                                                                                      "Leave Galilee forever",
+                                                                                                      "Choose a king"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Mark records Jesus calling people to repent and believe the good news because God’s kingdom has drawn near.",
+                                                                                      "reference":  "Mark 1:14–15"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "lj-q2",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "A parable should always be read without its surrounding context.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  1,
+                                                                                      "explanation":  "The audience and setting around a parable help clarify its purpose.",
+                                                                                      "reference":  "Matthew 13:1–23"
+                                                                                  }
+                                                                              ]
+                                                            },
+                                                            {
+                                                                "id":  "lj-lesson-2",
+                                                                "title":  "Compassion and restoration",
+                                                                "introduction":  "The Gospel stories repeatedly show Jesus meeting people in need. Read these scenes carefully to notice both the person’s circumstances and Jesus’ response.",
+                                                                "objectives":  [
+                                                                                   "Identify how Jesus responds to people who seek help.",
+                                                                                   "Notice the role of faith, community, and restoration in healing stories."
+                                                                               ],
+                                                                "content":  [
+                                                                                "In Mark’s account of the man with a skin disease, Jesus responds with compassion and heals him. The story also includes instructions about the priest and the community, showing that restoration involved more than a physical change.",
+                                                                                "When Jesus meets Bartimaeus, he listens to the man’s request despite the crowd’s attempt to silence him. The two accounts are different; together they invite readers to notice Jesus’ attention to people who are isolated or overlooked."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  41,
+                                                                                                 "chapter":  1,
+                                                                                                 "start_verse":  40,
+                                                                                                 "end_verse":  45,
+                                                                                                 "label":  "Mark 1:40–45"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  41,
+                                                                                                 "chapter":  10,
+                                                                                                 "start_verse":  46,
+                                                                                                 "end_verse":  52,
+                                                                                                 "label":  "Mark 10:46–52"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Restoration":  "A return to health, relationship, or community; the exact meaning depends on the passage."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "Who is overlooked in the stories you read?",
+                                                                                             "What practical action could show care for someone seeking help?"
+                                                                                         ],
+                                                                "summary":  "The Gospel healing accounts show Jesus’ compassion and draw attention to people’s dignity and place in community.",
+                                                                "duration_minutes":  13,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "lj-q3",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "What does Jesus do when Bartimaeus calls out?",
+                                                                                      "options":  [
+                                                                                                      "He stops and asks what he wants",
+                                                                                                      "He tells the crowd to leave",
+                                                                                                      "He continues without speaking",
+                                                                                                      "He sends him to Jerusalem"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Jesus stops and asks Bartimaeus what he wants him to do.",
+                                                                                      "reference":  "Mark 10:49–51"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "lj-q4",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "In Mark 1, the healing story includes instructions involving a priest.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Jesus tells the man to show himself to the priest and offer what Moses commanded.",
+                                                                                      "reference":  "Mark 1:44"
+                                                                                  }
+                                                                              ]
+                                                            }
+                                                        ]
+                                        },
+                                        {
+                                            "id":  "lj-module-2",
+                                            "title":  "The cross and resurrection",
+                                            "description":  "Read the final events of Jesus’ life in the Gospels and consider how the resurrection is presented.",
+                                            "lessons":  [
+                                                            {
+                                                                "id":  "lj-lesson-3",
+                                                                "title":  "The final meal and the cross",
+                                                                "introduction":  "The Gospels connect Jesus’ final meal, arrest, trial, and crucifixion. This lesson follows Mark’s account and avoids merging details from different narratives without noting the differences.",
+                                                                "objectives":  [
+                                                                                   "Locate the Last Supper and crucifixion in Mark.",
+                                                                                   "Recognize how the Gospel narrates suffering and discipleship."
+                                                                               ],
+                                                                "content":  [
+                                                                                "At the meal, Jesus speaks of the bread and cup in relation to his body and covenant. The Gospels preserve this event as central to Christian remembrance, though they differ in some details and emphases.",
+                                                                                "Mark describes Jesus’ arrest, the disciples’ flight, and his crucifixion. The narrative does not present suffering as easy or painless. It invites readers to attend to Jesus’ words and actions, and to the responses of the people around him."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  41,
+                                                                                                 "chapter":  14,
+                                                                                                 "start_verse":  22,
+                                                                                                 "end_verse":  25,
+                                                                                                 "label":  "Mark 14:22–25"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  41,
+                                                                                                 "chapter":  15,
+                                                                                                 "start_verse":  21,
+                                                                                                 "end_verse":  39,
+                                                                                                 "label":  "Mark 15:21–39"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Covenant":  "A committed relationship; Jesus uses covenant language at the meal in the Gospel accounts.",
+                                                                                  "Crucifixion":  "Execution by nailing or binding a person to a cross, used by Roman authorities."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "What words or actions stand out in the account of the meal?",
+                                                                                             "How does Mark portray the disciples during Jesus’ arrest and death?"
+                                                                                         ],
+                                                                "summary":  "The Gospels connect Jesus’ final meal with his arrest and crucifixion. Reading one account closely helps preserve its particular emphasis.",
+                                                                "duration_minutes":  14,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "lj-q5",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "In Mark’s account, what does Jesus call the cup?",
+                                                                                      "options":  [
+                                                                                                      "His blood of the covenant",
+                                                                                                      "The cup of Elijah",
+                                                                                                      "The water of life",
+                                                                                                      "A cup of judgment only"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Jesus speaks of the cup as his blood of the covenant, poured out for many.",
+                                                                                      "reference":  "Mark 14:23–24"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "lj-q6",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "The Gospels give identical details and emphases in every part of the final meal narratives.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  1,
+                                                                                      "explanation":  "The accounts share central events while also preserving distinct details and emphases.",
+                                                                                      "reference":  "Matthew 26; Mark 14; Luke 22; John 13"
+                                                                                  }
+                                                                              ]
+                                                            },
+                                                            {
+                                                                "id":  "lj-lesson-4",
+                                                                "title":  "The resurrection and the witnesses",
+                                                                "introduction":  "The New Testament proclaims that Jesus rose from the dead. The Gospel accounts describe the first witnesses and their responses in their own ways.",
+                                                                "objectives":  [
+                                                                                   "Summarize the central claim in 1 Corinthians 15.",
+                                                                                   "Compare details in a Gospel resurrection account without treating differences as errors by default."
+                                                                               ],
+                                                                "content":  [
+                                                                                "Paul summarizes the message he received and passed on: Christ died, was buried, was raised, and appeared to witnesses. He then names several people and groups who encountered the risen Jesus. This is an early Christian statement about the resurrection’s importance.",
+                                                                                "John’s Gospel describes Mary Magdalene at the tomb and her encounter with Jesus. Her grief becomes a message to the disciples. Reading the accounts individually allows us to notice their distinct scenes while recognizing their shared proclamation that Jesus is risen."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  46,
+                                                                                                 "chapter":  15,
+                                                                                                 "start_verse":  3,
+                                                                                                 "end_verse":  8,
+                                                                                                 "label":  "1 Corinthians 15:3–8"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  43,
+                                                                                                 "chapter":  20,
+                                                                                                 "start_verse":  1,
+                                                                                                 "end_verse":  18,
+                                                                                                 "label":  "John 20:1–18"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Resurrection":  "The raising of the dead; the New Testament proclaims Jesus’ resurrection as central to Christian faith.",
+                                                                                  "Witness":  "A person who reports what they have seen or experienced."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "Who are the witnesses named in 1 Corinthians 15?",
+                                                                                             "What changes in Mary Magdalene’s response during John 20?"
+                                                                                         ],
+                                                                "summary":  "The New Testament presents Jesus’ resurrection as central and names witnesses. The Gospel narratives share this claim while telling the scenes with distinct details.",
+                                                                "duration_minutes":  14,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "lj-q7",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "What does Paul list in his summary in 1 Corinthians 15?",
+                                                                                      "options":  [
+                                                                                                      "Christ died, was buried, was raised, and appeared",
+                                                                                                      "Jesus wrote four Gospels",
+                                                                                                      "The temple was rebuilt",
+                                                                                                      "Paul traveled to Rome"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Paul summarizes the message he received with Jesus’ death, burial, resurrection, and appearances.",
+                                                                                      "reference":  "1 Corinthians 15:3–8"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "lj-q8",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "John 20 describes Mary Magdalene as a witness at the tomb.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "John narrates Mary’s visit to the tomb and her encounter with the risen Jesus.",
+                                                                                      "reference":  "John 20:1–18"
+                                                                                  }
+                                                                              ]
+                                                            }
+                                                        ]
+                                        }
+                                    ]
+                    },
+                    {
+                        "id":  "careful-bible-study",
+                        "title":  "How to Study the Bible",
+                        "description":  "Build a repeatable study practice using context, genre, observation, interpretation, and responsible application.",
+                        "level":  "advanced",
+                        "category":  "Biblical Interpretation",
+                        "duration_minutes":  105,
+                        "objectives":  [
+                                           "Apply a context-first reading process.",
+                                           "Recognize literary features and historical setting.",
+                                           "Form careful interpretations and grounded applications."
+                                       ],
+                        "modules":  [
+                                        {
+                                            "id":  "cs-module-1",
+                                            "title":  "Observation and context",
+                                            "description":  "Learn to attend closely to the passage before drawing conclusions.",
+                                            "lessons":  [
+                                                            {
+                                                                "id":  "cs-lesson-1",
+                                                                "title":  "Begin with what is written",
+                                                                "introduction":  "Good interpretation begins with careful observation. This lesson practices noticing details before deciding what they mean.",
+                                                                "objectives":  [
+                                                                                   "Identify repeated words, contrasts, and actions.",
+                                                                                   "Use questions to describe what a passage actually says."
+                                                                               ],
+                                                                "content":  [
+                                                                                "Read the passage more than once. Mark repeated terms, changes in speaker, cause and effect, commands, and contrasts. Ask who acts, what happens, where the scene takes place, and what question is being answered.",
+                                                                                "Observation is not mechanical. It slows down assumptions and makes interpretation accountable to the text. Record questions as questions; do not fill gaps with imagined details. Then compare the passage with its surrounding paragraph and book."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  44,
+                                                                                                 "chapter":  8,
+                                                                                                 "start_verse":  26,
+                                                                                                 "end_verse":  35,
+                                                                                                 "label":  "Acts 8:26–35"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  42,
+                                                                                                 "chapter":  10,
+                                                                                                 "start_verse":  25,
+                                                                                                 "end_verse":  37,
+                                                                                                 "label":  "Luke 10:25–37"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Observation":  "Noticing details that are present in the passage.",
+                                                                                  "Inference":  "A conclusion drawn from evidence; it should not be confused with an explicit statement."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "What repeated detail do you notice in Luke 10?",
+                                                                                             "What questions remain unanswered by the passage itself?"
+                                                                                         ],
+                                                                "summary":  "Observe the words, structure, and participants before interpreting. Keep explicit statements distinct from inferences.",
+                                                                "duration_minutes":  12,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "cs-q1",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "Which belongs primarily to observation?",
+                                                                                      "options":  [
+                                                                                                      "Noticing who speaks and what actions occur",
+                                                                                                      "Deciding what a modern reader must do",
+                                                                                                      "Assuming the setting from memory",
+                                                                                                      "Skipping the surrounding verses"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Observation records details present in the text before moving to interpretation or application.",
+                                                                                      "reference":  "Luke 10:25–37"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "cs-q2",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "An inference should be labeled as an inference rather than as a direct quotation from the text.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Good study distinguishes the text’s explicit statements from conclusions readers draw.",
+                                                                                      "reference":  "Acts 8:26–35"
+                                                                                  }
+                                                                              ]
+                                                            },
+                                                            {
+                                                                "id":  "cs-lesson-2",
+                                                                "title":  "Genre and literary features",
+                                                                "introduction":  "Genre is a guide, not a shortcut. Recognizing a passage’s form helps us pay attention to the way it communicates.",
+                                                                "objectives":  [
+                                                                                   "Name common biblical genres.",
+                                                                                   "Notice how poetry, narrative, and parable use language differently."
+                                                                               ],
+                                                                "content":  [
+                                                                                "Biblical poetry often uses parallel lines, images, and strong emotion. A narrative develops through characters, scenes, and events. A parable uses a compact story or comparison. Letters address particular questions and relationships. These forms should not be read in exactly the same way.",
+                                                                                "Figures of speech communicate meaning without always being literal descriptions. Ask what an image does in the passage and how the original audience might have heard it. Genre does not permit any interpretation; the words and context still set boundaries."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  19,
+                                                                                                 "chapter":  1,
+                                                                                                 "start_verse":  1,
+                                                                                                 "end_verse":  6,
+                                                                                                 "label":  "Psalm 1:1–6"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  40,
+                                                                                                 "chapter":  13,
+                                                                                                 "start_verse":  1,
+                                                                                                 "end_verse":  9,
+                                                                                                 "label":  "Matthew 13:1–9"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Parallelism":  "A poetic feature in which lines relate to or develop one another.",
+                                                                                  "Metaphor":  "A figure of speech that describes one thing in terms of another."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "Which images shape Psalm 1?",
+                                                                                             "What does noticing that Matthew 13 is a parable help you ask?"
+                                                                                         ],
+                                                                "summary":  "Genre and literary features shape how a passage communicates. Use them alongside, not instead of, context.",
+                                                                "duration_minutes":  13,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "cs-q3",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "What is a parable?",
+                                                                                      "options":  [
+                                                                                                      "A story or comparison that teaches",
+                                                                                                      "A list of census figures",
+                                                                                                      "A type of alphabet",
+                                                                                                      "A chapter heading"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Parables use stories or comparisons to invite reflection and teach.",
+                                                                                      "reference":  "Matthew 13:1–9"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "cs-q4",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "Recognizing genre means a reader can ignore the actual words of a passage.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  1,
+                                                                                      "explanation":  "Genre helps readers understand how words function; the words and context remain essential.",
+                                                                                      "reference":  "Psalm 1"
+                                                                                  }
+                                                                              ]
+                                                            }
+                                                        ]
+                                        },
+                                        {
+                                            "id":  "cs-module-2",
+                                            "title":  "Interpretation and application",
+                                            "description":  "Move from context-based meaning to a thoughtful response in the present.",
+                                            "lessons":  [
+                                                            {
+                                                                "id":  "cs-lesson-3",
+                                                                "title":  "Read within the whole book",
+                                                                "introduction":  "A paragraph is easier to understand when we know the book’s larger purpose. This lesson develops a careful path from local detail to wider context.",
+                                                                "objectives":  [
+                                                                                   "Connect a paragraph with the larger argument of its book.",
+                                                                                   "Compare related passages without erasing their differences."
+                                                                               ],
+                                                                "content":  [
+                                                                                "First identify the immediate paragraph. Then ask how it fits the chapter and the book’s major themes. In a letter, follow the argument before and after a sentence. In a narrative, notice how an episode changes the story or develops a character.",
+                                                                                "Related passages can clarify a theme, but they should not be merged carelessly. A Gospel writer may emphasize a different detail than another writer. Compare them respectfully and explain what each account says."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  45,
+                                                                                                 "chapter":  12,
+                                                                                                 "start_verse":  1,
+                                                                                                 "end_verse":  8,
+                                                                                                 "label":  "Romans 12:1–8"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  40,
+                                                                                                 "chapter":  5,
+                                                                                                 "start_verse":  1,
+                                                                                                 "end_verse":  12,
+                                                                                                 "label":  "Matthew 5:1–12"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Literary context":  "The words and structure surrounding a passage within a book.",
+                                                                                  "Canonical context":  "How a passage relates to the wider collection of biblical books."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "What does Romans 12:1–8 add to Paul’s argument in Romans?",
+                                                                                             "How can comparison help without making distinct accounts identical?"
+                                                                                         ],
+                                                                "summary":  "Move from paragraph to book to wider Scripture. Comparison is helpful when it preserves each passage’s own voice.",
+                                                                "duration_minutes":  13,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "cs-q5",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "When studying a sentence in a New Testament letter, what should you read?",
+                                                                                      "options":  [
+                                                                                                      "The surrounding argument",
+                                                                                                      "Only the sentence",
+                                                                                                      "A modern summary only",
+                                                                                                      "An unrelated proverb"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Letters develop arguments; the nearby paragraphs clarify how a sentence functions.",
+                                                                                      "reference":  "Romans 12:1–8"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "cs-q6",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "Comparing Gospel accounts requires pretending they have no distinct emphases.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  1,
+                                                                                      "explanation":  "Comparison should notice both shared events and each account’s particular presentation.",
+                                                                                      "reference":  "Matthew 5:1–12; Luke 6:20–26"
+                                                                                  }
+                                                                              ]
+                                                            },
+                                                            {
+                                                                "id":  "cs-lesson-4",
+                                                                "title":  "From meaning to faithful response",
+                                                                "introduction":  "Application asks how a passage should shape life now. It should be connected to the passage’s meaning rather than used to support an unrelated idea.",
+                                                                "objectives":  [
+                                                                                   "Form an application grounded in a passage.",
+                                                                                   "Distinguish a timeless principle from a specific ancient circumstance."
+                                                                               ],
+                                                                "content":  [
+                                                                                "After interpreting a passage in context, ask what it reveals about God, people, relationships, or faithful living. Consider the original audience first. Then identify a principle that genuinely follows from the passage and ask how it might apply in a different setting.",
+                                                                                "Some commands address a particular moment; others are repeated across Scripture and Christian teaching. Readers may disagree about how a principle applies. Be specific about the reasoning, listen to other readings, and avoid presenting a debated conclusion as the only possible one."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  59,
+                                                                                                 "chapter":  1,
+                                                                                                 "start_verse":  19,
+                                                                                                 "end_verse":  27,
+                                                                                                 "label":  "James 1:19–27"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  46,
+                                                                                                 "chapter":  10,
+                                                                                                 "start_verse":  23,
+                                                                                                 "end_verse":  33,
+                                                                                                 "label":  "1 Corinthians 10:23–33"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Application":  "A considered response to a passage’s meaning in a present situation.",
+                                                                                  "Principle":  "A broad truth drawn from a passage while respecting its context."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "What response does James connect with hearing the word?",
+                                                                                             "How can a reader test whether an application follows from a passage?"
+                                                                                         ],
+                                                                "summary":  "Application grows from meaning. Consider the original setting, state your reasoning, and be honest where Christians differ.",
+                                                                "duration_minutes":  13,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "cs-q7",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "A responsible application should be based on what?",
+                                                                                      "options":  [
+                                                                                                      "The passage’s meaning in context",
+                                                                                                      "A phrase taken alone",
+                                                                                                      "A preferred conclusion",
+                                                                                                      "A claim unrelated to the passage"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Application should follow from the meaning established through careful reading.",
+                                                                                      "reference":  "James 1:19–27"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "cs-q8",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "When Christians disagree about an application, it is useful to explain the reasoning and acknowledge the disagreement.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Careful study represents disputed interpretations honestly and explains the basis for each view.",
+                                                                                      "reference":  "1 Corinthians 10:23–33"
+                                                                                  }
+                                                                              ]
+                                                            }
+                                                        ]
+                                        }
+                                    ]
+                    },
+                    {
+                        "id":  "servant-leadership",
+                        "title":  "Christian Leadership: Serving Well",
+                        "description":  "Explore biblical pictures of leadership shaped by service, character, shared responsibility, and care for people.",
+                        "level":  "specialized",
+                        "category":  "Christian Leadership",
+                        "duration_minutes":  100,
+                        "objectives":  [
+                                           "Describe service as a central biblical leadership theme.",
+                                           "Identify character qualities in leadership passages.",
+                                           "Practice reflection on responsibility, accountability, and care."
+                                       ],
+                        "modules":  [
+                                        {
+                                            "id":  "sl-module-1",
+                                            "title":  "The shape of servant leadership",
+                                            "description":  "Study Jesus’ teaching and examples of humble service.",
+                                            "lessons":  [
+                                                            {
+                                                                "id":  "sl-lesson-1",
+                                                                "title":  "Greatness through service",
+                                                                "introduction":  "The Gospels challenge status-seeking by presenting leadership in terms of service. This lesson studies Jesus’ words in their immediate setting.",
+                                                                "objectives":  [
+                                                                                   "Explain Jesus’ response to the disciples’ request for status.",
+                                                                                   "Name practical ways leadership can serve others."
+                                                                               ],
+                                                                "content":  [
+                                                                                "In Mark 10, James and John ask for places of honor. Jesus responds by describing the contrast between rulers who dominate and the way his followers should act. He says that whoever wishes to become great should be a servant, grounding the teaching in his own mission.",
+                                                                                "Servant leadership is not simply being pleasant or avoiding hard decisions. It uses responsibility for the good of others, refuses domination, and remains accountable. The passage challenges leaders to examine whose interests their choices serve."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  41,
+                                                                                                 "chapter":  10,
+                                                                                                 "start_verse":  35,
+                                                                                                 "end_verse":  45,
+                                                                                                 "label":  "Mark 10:35–45"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  43,
+                                                                                                 "chapter":  13,
+                                                                                                 "start_verse":  12,
+                                                                                                 "end_verse":  17,
+                                                                                                 "label":  "John 13:12–17"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Servant leadership":  "A leadership approach that uses responsibility to serve and build up others.",
+                                                                                  "Accountability":  "Answerability for decisions and their effects on people and community."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "Where can a person with authority choose service over status?",
+                                                                                             "How can a team hold its leaders accountable with care?"
+                                                                                         ],
+                                                                "summary":  "Jesus contrasts domination with service and presents his own mission as an example. Leadership should use authority for others’ good.",
+                                                                "duration_minutes":  12,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "sl-q1",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "In Mark 10, what does Jesus say about becoming great?",
+                                                                                      "options":  [
+                                                                                                      "Become a servant",
+                                                                                                      "Seek the highest seat",
+                                                                                                      "Avoid all responsibility",
+                                                                                                      "Rule through fear"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Jesus says that whoever wants to become great among the disciples must be their servant.",
+                                                                                      "reference":  "Mark 10:42–45"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "sl-q2",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "Mark 10 presents domination as the model for leadership among Jesus’ followers.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  1,
+                                                                                      "explanation":  "Jesus contrasts domination with service among his followers.",
+                                                                                      "reference":  "Mark 10:42–45"
+                                                                                  }
+                                                                              ]
+                                                            },
+                                                            {
+                                                                "id":  "sl-lesson-2",
+                                                                "title":  "Character before position",
+                                                                "introduction":  "The New Testament describes leadership through character and conduct, not merely titles. This lesson reads one pastoral letter’s guidance in its community setting.",
+                                                                "objectives":  [
+                                                                                   "Identify character qualities named in 1 Timothy.",
+                                                                                   "Explain why credibility and care matter in leadership."
+                                                                               ],
+                                                                "content":  [
+                                                                                "First Timothy 3 lists qualities expected of overseers and deacons. The list emphasizes conduct, self-control, hospitality, teaching, and reputation. These are not presented as a contest for perfection; they describe a pattern of trustworthy life suited to responsibility.",
+                                                                                "Leadership affects a community, so personal conduct is not separate from the role. The passage also cautions against appointing someone too quickly. Different churches interpret some qualifications differently, and this lesson focuses on the text’s repeated concern for integrity and care."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  54,
+                                                                                                 "chapter":  3,
+                                                                                                 "start_verse":  1,
+                                                                                                 "end_verse":  13,
+                                                                                                 "label":  "1 Timothy 3:1–13"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  56,
+                                                                                                 "chapter":  1,
+                                                                                                 "start_verse":  5,
+                                                                                                 "end_verse":  9,
+                                                                                                 "label":  "Titus 1:5–9"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Overseer":  "A term used in the New Testament for a person entrusted with oversight in a congregation.",
+                                                                                  "Integrity":  "Consistency between a person’s stated commitments and their conduct."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "Which listed qualities protect people in a community?",
+                                                                                             "How can a community evaluate character fairly and compassionately?"
+                                                                                         ],
+                                                                "summary":  "Leadership qualifications emphasize integrity, self-control, hospitality, and trustworthiness because leaders affect the whole community.",
+                                                                "duration_minutes":  13,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "sl-q3",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "Which quality appears in the list for overseers in 1 Timothy 3?",
+                                                                                      "options":  [
+                                                                                                      "Hospitable",
+                                                                                                      "Wealthy",
+                                                                                                      "Popular",
+                                                                                                      "Unquestioned"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "The passage names hospitality among the qualities expected of an overseer.",
+                                                                                      "reference":  "1 Timothy 3:2"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "sl-q4",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "The leadership lists in 1 Timothy focus only on public speaking ability.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  1,
+                                                                                      "explanation":  "The lists include many aspects of character, relationships, and conduct.",
+                                                                                      "reference":  "1 Timothy 3:1–13"
+                                                                                  }
+                                                                              ]
+                                                            }
+                                                        ]
+                                        },
+                                        {
+                                            "id":  "sl-module-2",
+                                            "title":  "Shared work and faithful care",
+                                            "description":  "Consider collaboration, delegation, and the responsibilities of caring for a community.",
+                                            "lessons":  [
+                                                            {
+                                                                "id":  "sl-lesson-3",
+                                                                "title":  "Share responsibility wisely",
+                                                                "introduction":  "Biblical leaders do not always carry every responsibility alone. Exodus describes Moses receiving counsel to organize shared work.",
+                                                                "objectives":  [
+                                                                                   "Describe Jethro’s advice to Moses.",
+                                                                                   "Connect delegation with sustainable service and justice."
+                                                                               ],
+                                                                "content":  [
+                                                                                "Jethro observes Moses judging the people alone from morning to evening. He warns that the arrangement will wear both Moses and the people down. He advises Moses to teach the people and appoint capable, trustworthy leaders to handle routine cases, leaving the most difficult matters for Moses.",
+                                                                                "The passage presents delegation as wise counsel within a particular setting, not a universal organizational chart. Its broader insight is that responsibility can be shared, leaders need limits, and people deserve timely attention. A leader should not use delegation to avoid accountability."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  2,
+                                                                                                 "chapter":  18,
+                                                                                                 "start_verse":  13,
+                                                                                                 "end_verse":  26,
+                                                                                                 "label":  "Exodus 18:13–26"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  44,
+                                                                                                 "chapter":  6,
+                                                                                                 "start_verse":  1,
+                                                                                                 "end_verse":  7,
+                                                                                                 "label":  "Acts 6:1–7"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Delegation":  "Entrusting defined responsibilities to others while retaining appropriate oversight.",
+                                                                                  "Sustainability":  "A way of working that can continue without exhausting people or neglecting their needs."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "What warning signs show that a leader is carrying too much alone?",
+                                                                                             "How can shared responsibility improve care and fairness?"
+                                                                                         ],
+                                                                "summary":  "Exodus 18 shows a leader receiving counsel to share work. Delegation can protect both a leader’s capacity and a community’s access to care.",
+                                                                "duration_minutes":  12,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "sl-q5",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "What problem does Jethro identify in Moses’ way of working?",
+                                                                                      "options":  [
+                                                                                                      "Moses and the people will wear themselves out",
+                                                                                                      "The people have no questions",
+                                                                                                      "Moses has no authority",
+                                                                                                      "The cases are too easy"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "Jethro says the work is too heavy for Moses alone and will exhaust both him and the people.",
+                                                                                      "reference":  "Exodus 18:17–18"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "sl-q6",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "Delegation means leaders have no further responsibility for the work.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  1,
+                                                                                      "explanation":  "Delegation shares defined work; leaders still have appropriate responsibility and oversight.",
+                                                                                      "reference":  "Exodus 18:21–26"
+                                                                                  }
+                                                                              ]
+                                                            },
+                                                            {
+                                                                "id":  "sl-lesson-4",
+                                                                "title":  "Care for people entrusted to you",
+                                                                "introduction":  "First Peter describes leadership through willing service and example rather than coercion. Its language emphasizes care for the community.",
+                                                                "objectives":  [
+                                                                                   "Summarize the leadership guidance in 1 Peter 5.",
+                                                                                   "Identify practices that make care visible and trustworthy."
+                                                                               ],
+                                                                "content":  [
+                                                                                "First Peter addresses elders and urges them to shepherd the community willingly, not for shameful gain or by domineering over those entrusted to them. Instead, they are to be examples. The passage connects leadership with care, humility, and a community that honors one another.",
+                                                                                "Practical care includes listening, communicating honestly, sharing responsibility, and responding to harm rather than protecting a leader’s image. These practices are applications of the passage’s call to non-domineering service; they are not substitutes for accountable processes."
+                                                                            ],
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "book_order":  60,
+                                                                                                 "chapter":  5,
+                                                                                                 "start_verse":  1,
+                                                                                                 "end_verse":  7,
+                                                                                                 "label":  "1 Peter 5:1–7"
+                                                                                             },
+                                                                                             {
+                                                                                                 "book_order":  49,
+                                                                                                 "chapter":  4,
+                                                                                                 "start_verse":  11,
+                                                                                                 "end_verse":  16,
+                                                                                                 "label":  "Ephesians 4:11–16"
+                                                                                             }
+                                                                                         ],
+                                                                "key_terms":  {
+                                                                                  "Shepherd":  "A metaphor for guiding and caring for a community.",
+                                                                                  "Humility":  "A posture that does not place oneself above others and remains open to correction."
+                                                                              },
+                                                                "reflection_questions":  [
+                                                                                             "What does leading by example look like in your community?",
+                                                                                             "Which accountability practice could make leadership safer and more trustworthy?"
+                                                                                         ],
+                                                                "summary":  "First Peter calls leaders to willing, non-domineering care and to humility. Trustworthy leadership serves people and welcomes accountability.",
+                                                                "duration_minutes":  13,
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "sl-q7",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "prompt":  "How does 1 Peter 5 instruct leaders to guide the community?",
+                                                                                      "options":  [
+                                                                                                      "By example, without domineering",
+                                                                                                      "By seeking gain",
+                                                                                                      "By avoiding the community",
+                                                                                                      "By refusing correction"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "The passage tells elders to be examples and not domineering over those entrusted to them.",
+                                                                                      "reference":  "1 Peter 5:2–3"
+                                                                                  },
+                                                                                  {
+                                                                                      "id":  "sl-q8",
+                                                                                      "type":  "true_false",
+                                                                                      "prompt":  "Humility and care are relevant to leadership in 1 Peter 5.",
+                                                                                      "options":  [
+                                                                                                      "True",
+                                                                                                      "False"
+                                                                                                  ],
+                                                                                      "correct_index":  0,
+                                                                                      "explanation":  "The passage urges leaders and the community to act with humility and mutual care.",
+                                                                                      "reference":  "1 Peter 5:5–7"
+                                                                                  }
+                                                                              ]
+                                                            }
+                                                        ]
+                                        }
+                                    ]
+                    },
+                    {
+                        "id":  "prayer-and-spiritual-disciplines",
+                        "level":  "beginner",
+                        "modules":  [
+                                        {
+                                            "title":  "Prayer Foundations",
+                                            "description":  "Study prayer through Scripture, observation, reflection, and practical response.",
+                                            "lessons":  [
+                                                            {
+                                                                "introduction":  "This lesson explores prayer through a focused Bible passage. Read the cited verses slowly, observe their setting, and let the text guide your reflection.",
+                                                                "summary":  "Read carefully in context, identify the passage main teaching, and choose a practical response grounded in Scripture.",
+                                                                "id":  "prayer-and-spiritual-disciplines-lesson-1",
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "chapter":  6,
+                                                                                                 "label":  "Matthew 6:5–13",
+                                                                                                 "start_verse":  5,
+                                                                                                 "book_order":  40,
+                                                                                                 "end_verse":  13
+                                                                                             }
+                                                                                         ],
+                                                                "content":  [
+                                                                                "Begin by reading Matthew 6:5–13 in your chosen Bible translation. Notice the speaker, audience, repeated words, and the situation addressed. Record what the passage says before deciding what it means for you.",
+                                                                                "Read the verses before and after the selection. Ask how this teaching fits the wider book and the Bible\u0027s story. Distinguish the passage\u0027s direct claim from an inference or a personal application.",
+                                                                                "For reflection, name one practice the passage encourages and one question you still have. Consider how the teaching can shape a specific choice this week, and revisit the text as you do so."
+                                                                            ],
+                                                                "reflection_questions":  [
+                                                                                             "What detail stood out when you read the passage in context?",
+                                                                                             "What response follows from the text, and what question remains?"
+                                                                                         ],
+                                                                "objectives":  [
+                                                                                   "Identify the central teaching in the passage.",
+                                                                                   "Notice how the surrounding context shapes its meaning.",
+                                                                                   "Choose a thoughtful response grounded in the text."
+                                                                               ],
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "prayer-and-spiritual-disciplines-q1",
+                                                                                      "reference":  "Matthew 6:5–13",
+                                                                                      "prompt":  "What is a careful first step when applying Prayer teaching?",
+                                                                                      "explanation":  "Careful application begins with the passage in its context, then considers a faithful response.",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "options":  [
+                                                                                                      "Read the passage in context and notice what it says",
+                                                                                                      "Use one phrase to support any conclusion",
+                                                                                                      "Skip the surrounding passage",
+                                                                                                      "Assume every reader has the same situation"
+                                                                                                  ],
+                                                                                      "correct_index":  0
+                                                                                  }
+                                                                              ],
+                                                                "duration_minutes":  15,
+                                                                "title":  "Prayer in Scripture",
+                                                                "key_terms":  {
+                                                                                  "Application":  "A considered response that follows from the passage meaning.",
+                                                                                  "Context":  "The literary and historical setting that helps readers understand a passage."
+                                                                              }
+                                                            }
+                                                        ],
+                                            "id":  "prayer-and-spiritual-disciplines-module-1"
+                                        }
+                                    ],
+                        "title":  "Prayer and Spiritual Disciplines",
+                        "category":  "Christian Formation",
+                        "description":  "An offline, Scripture-centered course on prayer, with guided reading, reflection, and practical application.",
+                        "objectives":  [
+                                           "Describe the Bible\u0027s teaching on prayer.",
+                                           "Read key passages with attention to their context.",
+                                           "Develop a practical response grounded in Scripture."
+                                       ],
+                        "duration_minutes":  45
+                    },
+                    {
+                        "id":  "wisdom-literature",
+                        "level":  "beginner",
+                        "modules":  [
+                                        {
+                                            "title":  "Wisdom Foundations",
+                                            "description":  "Study wisdom through Scripture, observation, reflection, and practical response.",
+                                            "lessons":  [
+                                                            {
+                                                                "introduction":  "This lesson explores wisdom through a focused Bible passage. Read the cited verses slowly, observe their setting, and let the text guide your reflection.",
+                                                                "summary":  "Read carefully in context, identify the passage main teaching, and choose a practical response grounded in Scripture.",
+                                                                "id":  "wisdom-literature-lesson-1",
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "chapter":  3,
+                                                                                                 "label":  "Proverbs 3:1–12",
+                                                                                                 "start_verse":  1,
+                                                                                                 "book_order":  19,
+                                                                                                 "end_verse":  12
+                                                                                             }
+                                                                                         ],
+                                                                "content":  [
+                                                                                "Begin by reading Proverbs 3:1–12 in your chosen Bible translation. Notice the speaker, audience, repeated words, and the situation addressed. Record what the passage says before deciding what it means for you.",
+                                                                                "Read the verses before and after the selection. Ask how this teaching fits the wider book and the Bible\u0027s story. Distinguish the passage\u0027s direct claim from an inference or a personal application.",
+                                                                                "For reflection, name one practice the passage encourages and one question you still have. Consider how the teaching can shape a specific choice this week, and revisit the text as you do so."
+                                                                            ],
+                                                                "reflection_questions":  [
+                                                                                             "What detail stood out when you read the passage in context?",
+                                                                                             "What response follows from the text, and what question remains?"
+                                                                                         ],
+                                                                "objectives":  [
+                                                                                   "Identify the central teaching in the passage.",
+                                                                                   "Notice how the surrounding context shapes its meaning.",
+                                                                                   "Choose a thoughtful response grounded in the text."
+                                                                               ],
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "wisdom-literature-q1",
+                                                                                      "reference":  "Proverbs 3:1–12",
+                                                                                      "prompt":  "What is a careful first step when applying Wisdom teaching?",
+                                                                                      "explanation":  "Careful application begins with the passage in its context, then considers a faithful response.",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "options":  [
+                                                                                                      "Read the passage in context and notice what it says",
+                                                                                                      "Use one phrase to support any conclusion",
+                                                                                                      "Skip the surrounding passage",
+                                                                                                      "Assume every reader has the same situation"
+                                                                                                  ],
+                                                                                      "correct_index":  0
+                                                                                  }
+                                                                              ],
+                                                                "duration_minutes":  15,
+                                                                "title":  "Wisdom in Scripture",
+                                                                "key_terms":  {
+                                                                                  "Application":  "A considered response that follows from the passage meaning.",
+                                                                                  "Context":  "The literary and historical setting that helps readers understand a passage."
+                                                                              }
+                                                            }
+                                                        ],
+                                            "id":  "wisdom-literature-module-1"
+                                        }
+                                    ],
+                        "title":  "Wisdom for Everyday Life",
+                        "category":  "Wisdom Literature",
+                        "description":  "An offline, Scripture-centered course on wisdom, with guided reading, reflection, and practical application.",
+                        "objectives":  [
+                                           "Describe the Bible\u0027s teaching on wisdom.",
+                                           "Read key passages with attention to their context.",
+                                           "Develop a practical response grounded in Scripture."
+                                       ],
+                        "duration_minutes":  45
+                    },
+                    {
+                        "id":  "acts-and-early-church",
+                        "level":  "intermediate",
+                        "modules":  [
+                                        {
+                                            "title":  "The Early Church Foundations",
+                                            "description":  "Study the early church through Scripture, observation, reflection, and practical response.",
+                                            "lessons":  [
+                                                            {
+                                                                "introduction":  "This lesson explores the early church through a focused Bible passage. Read the cited verses slowly, observe their setting, and let the text guide your reflection.",
+                                                                "summary":  "Read carefully in context, identify the passage main teaching, and choose a practical response grounded in Scripture.",
+                                                                "id":  "acts-and-early-church-lesson-1",
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "chapter":  2,
+                                                                                                 "label":  "Acts 2:42–47",
+                                                                                                 "start_verse":  42,
+                                                                                                 "book_order":  43,
+                                                                                                 "end_verse":  47
+                                                                                             }
+                                                                                         ],
+                                                                "content":  [
+                                                                                "Begin by reading Acts 2:42–47 in your chosen Bible translation. Notice the speaker, audience, repeated words, and the situation addressed. Record what the passage says before deciding what it means for you.",
+                                                                                "Read the verses before and after the selection. Ask how this teaching fits the wider book and the Bible\u0027s story. Distinguish the passage\u0027s direct claim from an inference or a personal application.",
+                                                                                "For reflection, name one practice the passage encourages and one question you still have. Consider how the teaching can shape a specific choice this week, and revisit the text as you do so."
+                                                                            ],
+                                                                "reflection_questions":  [
+                                                                                             "What detail stood out when you read the passage in context?",
+                                                                                             "What response follows from the text, and what question remains?"
+                                                                                         ],
+                                                                "objectives":  [
+                                                                                   "Identify the central teaching in the passage.",
+                                                                                   "Notice how the surrounding context shapes its meaning.",
+                                                                                   "Choose a thoughtful response grounded in the text."
+                                                                               ],
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "acts-and-early-church-q1",
+                                                                                      "reference":  "Acts 2:42–47",
+                                                                                      "prompt":  "What is a careful first step when applying The Early Church teaching?",
+                                                                                      "explanation":  "Careful application begins with the passage in its context, then considers a faithful response.",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "options":  [
+                                                                                                      "Read the passage in context and notice what it says",
+                                                                                                      "Use one phrase to support any conclusion",
+                                                                                                      "Skip the surrounding passage",
+                                                                                                      "Assume every reader has the same situation"
+                                                                                                  ],
+                                                                                      "correct_index":  0
+                                                                                  }
+                                                                              ],
+                                                                "duration_minutes":  15,
+                                                                "title":  "The Early Church in Scripture",
+                                                                "key_terms":  {
+                                                                                  "Application":  "A considered response that follows from the passage meaning.",
+                                                                                  "Context":  "The literary and historical setting that helps readers understand a passage."
+                                                                              }
+                                                            }
+                                                        ],
+                                            "id":  "acts-and-early-church-module-1"
+                                        }
+                                    ],
+                        "title":  "Acts and the Early Church",
+                        "category":  "Church History",
+                        "description":  "An offline, Scripture-centered course on the early church, with guided reading, reflection, and practical application.",
+                        "objectives":  [
+                                           "Describe the Bible\u0027s teaching on the early church.",
+                                           "Read key passages with attention to their context.",
+                                           "Develop a practical response grounded in Scripture."
+                                       ],
+                        "duration_minutes":  45
+                    },
+                    {
+                        "id":  "christian-ethics",
+                        "level":  "intermediate",
+                        "modules":  [
+                                        {
+                                            "title":  "Faithful Living Foundations",
+                                            "description":  "Study faithful living through Scripture, observation, reflection, and practical response.",
+                                            "lessons":  [
+                                                            {
+                                                                "introduction":  "This lesson explores faithful living through a focused Bible passage. Read the cited verses slowly, observe their setting, and let the text guide your reflection.",
+                                                                "summary":  "Read carefully in context, identify the passage main teaching, and choose a practical response grounded in Scripture.",
+                                                                "id":  "christian-ethics-lesson-1",
+                                                                "scripture_references":  [
+                                                                                             {
+                                                                                                 "chapter":  2,
+                                                                                                 "label":  "James 2:14–26",
+                                                                                                 "start_verse":  14,
+                                                                                                 "book_order":  59,
+                                                                                                 "end_verse":  26
+                                                                                             }
+                                                                                         ],
+                                                                "content":  [
+                                                                                "Begin by reading James 2:14–26 in your chosen Bible translation. Notice the speaker, audience, repeated words, and the situation addressed. Record what the passage says before deciding what it means for you.",
+                                                                                "Read the verses before and after the selection. Ask how this teaching fits the wider book and the Bible\u0027s story. Distinguish the passage\u0027s direct claim from an inference or a personal application.",
+                                                                                "For reflection, name one practice the passage encourages and one question you still have. Consider how the teaching can shape a specific choice this week, and revisit the text as you do so."
+                                                                            ],
+                                                                "reflection_questions":  [
+                                                                                             "What detail stood out when you read the passage in context?",
+                                                                                             "What response follows from the text, and what question remains?"
+                                                                                         ],
+                                                                "objectives":  [
+                                                                                   "Identify the central teaching in the passage.",
+                                                                                   "Notice how the surrounding context shapes its meaning.",
+                                                                                   "Choose a thoughtful response grounded in the text."
+                                                                               ],
+                                                                "questions":  [
+                                                                                  {
+                                                                                      "id":  "christian-ethics-q1",
+                                                                                      "reference":  "James 2:14–26",
+                                                                                      "prompt":  "What is a careful first step when applying Faithful Living teaching?",
+                                                                                      "explanation":  "Careful application begins with the passage in its context, then considers a faithful response.",
+                                                                                      "type":  "multiple_choice",
+                                                                                      "options":  [
+                                                                                                      "Read the passage in context and notice what it says",
+                                                                                                      "Use one phrase to support any conclusion",
+                                                                                                      "Skip the surrounding passage",
+                                                                                                      "Assume every reader has the same situation"
+                                                                                                  ],
+                                                                                      "correct_index":  0
+                                                                                  }
+                                                                              ],
+                                                                "duration_minutes":  15,
+                                                                "title":  "Faithful Living in Scripture",
+                                                                "key_terms":  {
+                                                                                  "Application":  "A considered response that follows from the passage meaning.",
+                                                                                  "Context":  "The literary and historical setting that helps readers understand a passage."
+                                                                              }
+                                                            }
+                                                        ],
+                                            "id":  "christian-ethics-module-1"
+                                        }
+                                    ],
+                        "title":  "Faith in Action: Christian Ethics",
+                        "category":  "Christian Living",
+                        "description":  "An offline, Scripture-centered course on faithful living, with guided reading, reflection, and practical application.",
+                        "objectives":  [
+                                           "Describe the Bible\u0027s teaching on faithful living.",
+                                           "Read key passages with attention to their context.",
+                                           "Develop a practical response grounded in Scripture."
+                                       ],
+                        "duration_minutes":  45
+                    }
+                ]
+}
