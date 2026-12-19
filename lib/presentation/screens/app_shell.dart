@@ -52,6 +52,7 @@ bool get _isAndroidPlatform =>
 const _iosNavigationBarHeight = 76.0;
 const _navigationBarHeight = 86.0;
 const _navigationSurfaceHeight = 72.0;
+const _iosNavigationBottomMargin = 12.0;
 const _navigationItemsBottomPadding = 10.0;
 const _samSamFooterClearance = 10.0;
 
@@ -699,7 +700,9 @@ class _AppShellState extends ConsumerState<AppShell>
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final iosNavigation = defaultTargetPlatform == TargetPlatform.iOS;
     final fullScreenNavigation = kIsWeb || iosNavigation;
-    const navigationBottomMargin = 0.0;
+    final navigationBottomMargin = iosNavigation
+        ? _iosNavigationBottomMargin
+        : 0.0;
     final navigationBarHeight = iosNavigation
         ? _iosNavigationBarHeight
         : _navigationBarHeight;
@@ -789,6 +792,7 @@ class _RadiantNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    final liquidGlass = ios || kIsWeb;
     final androidGlass =
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     if (androidGlass && MediaQuery.viewInsetsOf(context).bottom > 0) {
@@ -809,6 +813,8 @@ class _RadiantNavigationBar extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 560),
             child: androidGlass
                 ? _buildAndroidGlassBar(context, palette)
+                : liquidGlass
+                ? _buildLiquidGlassBar(palette)
                 : Material(
                     color: palette.navigation.withValues(alpha: .98),
                     elevation: 8,
@@ -823,6 +829,72 @@ class _RadiantNavigationBar extends StatelessWidget {
                     child: _navigationItems(),
                   ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLiquidGlassBar(VeralumePalette palette) {
+    final radius = BorderRadius.circular(28);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: .12),
+            blurRadius: 24,
+            spreadRadius: -5,
+            offset: const Offset(0, 9),
+          ),
+          BoxShadow(
+            color: palette.primary.withValues(alpha: .10),
+            blurRadius: 18,
+            spreadRadius: -7,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                child: const SizedBox.expand(),
+              ),
+            ),
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: palette.navigation.withValues(alpha: .16),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.white.withValues(alpha: .30),
+                      palette.surface.withValues(alpha: .16),
+                      palette.primary.withValues(alpha: .10),
+                    ],
+                    stops: const [0, .52, 1],
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: .42),
+                  ),
+                  borderRadius: radius,
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(painter: _GlassNavigationHighlightPainter()),
+              ),
+            ),
+            Material(
+              color: Colors.transparent,
+              child: _navigationItems(),
+            ),
+          ],
         ),
       ),
     );
