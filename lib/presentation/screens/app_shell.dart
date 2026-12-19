@@ -700,9 +700,12 @@ class _AppShellState extends ConsumerState<AppShell>
     final iosNavigation = defaultTargetPlatform == TargetPlatform.iOS;
     final fullScreenNavigation = kIsWeb || iosNavigation;
     final bottomViewPadding = MediaQuery.viewPaddingOf(context).bottom;
+    final safeBottomClearance = bottomViewPadding > 20
+        ? bottomViewPadding - 8
+        : bottomViewPadding;
     final navigationBottomMargin =
         iosNavigation || (kIsWeb && bottomViewPadding > 0)
-        ? bottomViewPadding
+        ? safeBottomClearance
         : 0.0;
     final navigationBarHeight = iosNavigation
         ? _iosNavigationBarHeight
