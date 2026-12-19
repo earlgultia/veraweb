@@ -701,7 +701,7 @@ class _AppShellState extends ConsumerState<AppShell>
     final fullScreenNavigation = kIsWeb || iosNavigation;
     final bottomViewPadding = MediaQuery.viewPaddingOf(context).bottom;
     final safeBottomClearance = bottomViewPadding > 30
-        ? bottomViewPadding - 14
+        ? bottomViewPadding - 20
         : bottomViewPadding > 20
         ? bottomViewPadding - 8
         : bottomViewPadding;
