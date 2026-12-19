@@ -52,7 +52,6 @@ bool get _isAndroidPlatform =>
 const _iosNavigationBarHeight = 76.0;
 const _navigationBarHeight = 86.0;
 const _navigationSurfaceHeight = 72.0;
-const _iosNavigationBottomMargin = 12.0;
 const _navigationItemsBottomPadding = 10.0;
 const _samSamFooterClearance = 10.0;
 
@@ -700,8 +699,10 @@ class _AppShellState extends ConsumerState<AppShell>
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final iosNavigation = defaultTargetPlatform == TargetPlatform.iOS;
     final fullScreenNavigation = kIsWeb || iosNavigation;
-    final navigationBottomMargin = iosNavigation
-        ? _iosNavigationBottomMargin
+    final bottomViewPadding = MediaQuery.viewPaddingOf(context).bottom;
+    final navigationBottomMargin =
+        iosNavigation || (kIsWeb && bottomViewPadding > 0)
+        ? bottomViewPadding
         : 0.0;
     final navigationBarHeight = iosNavigation
         ? _iosNavigationBarHeight
