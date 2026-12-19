@@ -700,6 +700,8 @@ class _AppShellState extends ConsumerState<AppShell>
     final navigationBarHeight = iosNavigation
         ? _iosNavigationBarHeight
         : _navigationBarHeight;
+    final samSamInNavigation =
+        fullScreenNavigation && samSamSettings.$1 && index != 7;
     return Stack(
       children: [
         Scaffold(
@@ -711,6 +713,7 @@ class _AppShellState extends ConsumerState<AppShell>
                   selectedIndex: primaryTabs.contains(index)
                       ? primaryTabs.indexOf(index)
                       : 0,
+                  samSamInNavigation: samSamInNavigation,
                   onSelected: (i) => setState(() => index = primaryTabs[i]),
                 )
               : SafeArea(
@@ -726,9 +729,13 @@ class _AppShellState extends ConsumerState<AppShell>
         if (samSamSettings.$1 && index != 7)
           Positioned.fill(
             child: SafeArea(
+              top: true,
+              bottom: !samSamInNavigation,
               child: Padding(
                 padding: EdgeInsets.only(
-                  bottom: navigationBarHeight + _samSamFooterClearance,
+                  bottom: samSamInNavigation
+                      ? 0
+                      : navigationBarHeight + _samSamFooterClearance,
                 ),
                 child: SamSamPopOut(
                   initialScale: samSamSettings.$2,
@@ -755,9 +762,11 @@ class _RadiantNavigationBar extends StatelessWidget {
   const _RadiantNavigationBar({
     required this.selectedIndex,
     required this.onSelected,
+    this.samSamInNavigation = false,
   });
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+  final bool samSamInNavigation;
   static const _items = [
     (Icons.home_outlined, Icons.home_rounded, 'Home'),
     (Icons.auto_stories_outlined, Icons.auto_stories_rounded, 'Bible'),
@@ -797,7 +806,9 @@ class _RadiantNavigationBar extends StatelessWidget {
                       ),
                     ),
                     clipBehavior: Clip.antiAlias,
-                    child: _navigationItems(),
+                    child: _navigationItems(
+                      trailingSpace: samSamInNavigation ? 72 : 0,
+                    ),
                   ),
           ),
         ),
@@ -869,21 +880,24 @@ class _RadiantNavigationBar extends StatelessWidget {
     );
   }
 
-  Widget _navigationItems() => SizedBox(
+  Widget _navigationItems({double trailingSpace = 0}) => SizedBox(
     height: 72,
-    child: Row(
-      children: [
-        for (var index = 0; index < _items.length; index++)
-          Expanded(
-            child: _RadiantNavigationItem(
-              icon: _items[index].$1,
-              selectedIcon: _items[index].$2,
-              label: _items[index].$3,
-              selected: selectedIndex == index,
-              onTap: () => onSelected(index),
+    child: Padding(
+      padding: EdgeInsets.only(right: trailingSpace),
+      child: Row(
+        children: [
+          for (var index = 0; index < _items.length; index++)
+            Expanded(
+              child: _RadiantNavigationItem(
+                icon: _items[index].$1,
+                selectedIcon: _items[index].$2,
+                label: _items[index].$3,
+                selected: selectedIndex == index,
+                onTap: () => onSelected(index),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     ),
   );
 }
