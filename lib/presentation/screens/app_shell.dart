@@ -692,23 +692,19 @@ class _AppShellState extends ConsumerState<AppShell>
     final androidGlassNavigation =
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final iosNavigation = defaultTargetPlatform == TargetPlatform.iOS;
+    final fullScreenNavigation = kIsWeb || iosNavigation;
     return Stack(
       children: [
         Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          extendBody: androidGlassNavigation || iosNavigation,
+          extendBody: androidGlassNavigation || fullScreenNavigation,
           body: IndexedStack(index: index, children: screens),
-          bottomNavigationBar: iosNavigation
-              ? Padding(
-                  // Let the bar sit inside the bottom safe-area region while
-                  // keeping a small clear space for the home indicator.
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: _RadiantNavigationBar(
-                    selectedIndex: primaryTabs.contains(index)
-                        ? primaryTabs.indexOf(index)
-                        : 0,
-                    onSelected: (i) => setState(() => index = primaryTabs[i]),
-                  ),
+          bottomNavigationBar: fullScreenNavigation
+              ? _RadiantNavigationBar(
+                  selectedIndex: primaryTabs.contains(index)
+                      ? primaryTabs.indexOf(index)
+                      : 0,
+                  onSelected: (i) => setState(() => index = primaryTabs[i]),
                 )
               : SafeArea(
                   top: false,
@@ -773,9 +769,9 @@ class _RadiantNavigationBar extends StatelessWidget {
     }
 
     return SizedBox(
-      height: ios ? 78 : 86,
+      height: ios ? 76 : 86,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(12, 4, 12, ios ? 2 : 10),
+        padding: EdgeInsets.fromLTRB(12, 4, 12, ios ? 0 : 10),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
