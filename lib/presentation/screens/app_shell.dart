@@ -751,6 +751,7 @@ class _RadiantNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final ios = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
     final androidGlass =
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     if (androidGlass && MediaQuery.viewInsetsOf(context).bottom > 0) {
@@ -758,9 +759,9 @@ class _RadiantNavigationBar extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 86,
+      height: ios ? 78 : 86,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+        padding: EdgeInsets.fromLTRB(12, 4, 12, ios ? 2 : 10),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
@@ -931,7 +932,7 @@ class _RadiantNavigationItem extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
+                duration: const Duration(milliseconds: 180),
                 curve: Curves.easeOutCubic,
                 width: selected ? 44 : 38,
                 height: 36,
@@ -964,9 +965,9 @@ class _RadiantNavigationItem extends StatelessWidget {
                       : const [],
                 ),
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-                  switchInCurve: Curves.easeOutBack,
-                  switchOutCurve: Curves.easeIn,
+                  duration: const Duration(milliseconds: 160),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
                   child: Icon(
                     selected ? selectedIcon : icon,
                     key: ValueKey(selected),
@@ -977,7 +978,7 @@ class _RadiantNavigationItem extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 180),
+                duration: const Duration(milliseconds: 160),
                 style: TextStyle(
                   color: selected ? scheme.primary : scheme.onSurfaceVariant,
                   fontSize: selected ? 10.5 : 10,
@@ -993,7 +994,7 @@ class _RadiantNavigationItem extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
+                duration: const Duration(milliseconds: 180),
                 curve: Curves.easeOutCubic,
                 width: selected ? 13 : 3,
                 height: 3,
