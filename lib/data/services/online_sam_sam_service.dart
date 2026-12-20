@@ -39,9 +39,13 @@ class OnlineSamSamService {
        _ownsClient = client == null;
 
   static const functionName = 'david';
-  static const configuredSupabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const configuredSupabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://fteeurgkgeywlytmabwt.supabase.co',
+  );
   static const configuredSupabasePublishableKey = String.fromEnvironment(
     'SUPABASE_PUBLISHABLE_KEY',
+    defaultValue: 'sb_publishable_osn77U7AB8qzngoM8RIBkg_pzTFkq4M',
   );
 
   final http.Client _client;

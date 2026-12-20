@@ -490,6 +490,7 @@ class _AppShellState extends ConsumerState<AppShell>
     with WidgetsBindingObserver {
   int index = 0;
   bool _notificationPermissionRequested = false;
+  final List<Widget?> _tabCache = List<Widget?>.filled(8, null);
 
   @override
   void initState() {
@@ -659,22 +660,22 @@ class _AppShellState extends ConsumerState<AppShell>
       },
     );
     const primaryTabs = [0, 1, 3, 4, 7, 5];
-    final screens = [
-      HomeScreen(
+    final screenBuilders = <Widget Function()>[
+      () => HomeScreen(
         onNavigate: (i) => setState(() => index = i),
         openPassage: _openJourneyPassage,
         openVerse: _openVerse,
         openQuietVerse: _openQuietVerse,
       ),
-      const BibleScreen(),
-      JourneyScreen(
+      () => const BibleScreen(),
+      () => JourneyScreen(
         openPassage: _openJourneyPassage,
         openBible: () => setState(() => index = 1),
       ),
-      const SearchScreen(),
-      BookmarksScreen(refreshToken: index),
-      const SettingsScreen(),
-      AcademyScreen(
+      () => const SearchScreen(),
+      () => BookmarksScreen(refreshToken: index),
+      () => const SettingsScreen(),
+      () => AcademyScreen(
         openReference: (reference) => _openJourneyPassage(
           PassageReference(
             reference.bookOrder,
@@ -684,12 +685,18 @@ class _AppShellState extends ConsumerState<AppShell>
           ),
         ),
       ),
-      GamesHubScreen(
+      () => GamesHubScreen(
         onOpenQuiz: () => Navigator.of(
           context,
         ).push(MaterialPageRoute(builder: (_) => const BibleQuizScreen())),
       ),
     ];
+    _tabCache[index] = screenBuilders[index]();
+    final screens = List<Widget>.generate(
+      screenBuilders.length,
+      (screenIndex) => _tabCache[screenIndex] ?? const SizedBox.shrink(),
+      growable: false,
+    );
     final samSamSettings = ref.watch(
       settingsProvider.select(
         (settings) => (settings.samSamEnabled, settings.samSamScale),
@@ -757,16 +764,22 @@ class _AppShellState extends ConsumerState<AppShell>
                             2
                       : navigationBarHeight + _samSamFooterClearance,
                 ),
-                child: SamSamPopOut(
-                  initialScale: samSamSettings.$2,
-                  onScaleChanged: (scale) => ref
-                      .read(settingsProvider.notifier)
-                      .update(
-                        ref.read(settingsProvider).copyWith(samSamScale: scale),
+                child: RepaintBoundary(
+                  child: SamSamPopOut(
+                    initialScale: samSamSettings.$2,
+                    onScaleChanged: (scale) => ref
+                        .read(settingsProvider.notifier)
+                        .update(
+                          ref
+                              .read(settingsProvider)
+                              .copyWith(samSamScale: scale),
+                        ),
+                    onAsk: (question) => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => SamSamScreen(
+                          initialQuestion: question,
+                        ),
                       ),
-                  onAsk: (question) => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => SamSamScreen(initialQuestion: question),
                     ),
                   ),
                 ),
