@@ -711,12 +711,12 @@ class _AppShellState extends ConsumerState<AppShell>
         iosNavigation || (kIsWeb && bottomViewPadding > 0)
         ? bottomViewPadding + 1
         : 0.0;
-    final navigationBarHeight = iosNavigation
+    final navigationBarHeight = fullScreenNavigation
         ? _iosNavigationBarHeight
         : _navigationBarHeight;
     final samSamAboveNavigation =
         fullScreenNavigation && samSamSettings.$1 && index != 7;
-    final navigationItemsBottomPadding = iosNavigation
+    final navigationItemsBottomPadding = fullScreenNavigation
         ? 0.0
         : _navigationItemsBottomPadding;
     return Stack(
@@ -806,6 +806,7 @@ class _RadiantNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    final edgeToEdge = ios || kIsWeb;
     final liquidGlass = ios || kIsWeb;
     final androidGlass =
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -815,13 +816,13 @@ class _RadiantNavigationBar extends StatelessWidget {
 
     return SizedBox(
       height:
-          ios ? _iosNavigationBarHeight : _navigationBarHeight,
+          edgeToEdge ? _iosNavigationBarHeight : _navigationBarHeight,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           12,
           4,
           12,
-          ios ? 0 : _navigationItemsBottomPadding,
+          edgeToEdge ? 0 : _navigationItemsBottomPadding,
         ),
         child: Center(
           child: ConstrainedBox(
