@@ -709,7 +709,7 @@ class _AppShellState extends ConsumerState<AppShell>
     final bottomViewPadding = MediaQuery.viewPaddingOf(context).bottom;
     final navigationBottomMargin =
         iosNavigation || (kIsWeb && bottomViewPadding > 0)
-        ? bottomViewPadding + 2
+        ? bottomViewPadding
         : 0.0;
     final navigationBarHeight = iosNavigation
         ? _iosNavigationBarHeight
