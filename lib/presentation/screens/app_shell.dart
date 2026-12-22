@@ -707,14 +707,9 @@ class _AppShellState extends ConsumerState<AppShell>
     final iosNavigation = defaultTargetPlatform == TargetPlatform.iOS;
     final fullScreenNavigation = kIsWeb || iosNavigation;
     final bottomViewPadding = MediaQuery.viewPaddingOf(context).bottom;
-    final safeBottomClearance = bottomViewPadding > 30
-        ? bottomViewPadding - 20
-        : bottomViewPadding > 20
-        ? bottomViewPadding - 8
-        : bottomViewPadding;
     final navigationBottomMargin =
         iosNavigation || (kIsWeb && bottomViewPadding > 0)
-        ? safeBottomClearance
+        ? bottomViewPadding + 6
         : 0.0;
     final navigationBarHeight = iosNavigation
         ? _iosNavigationBarHeight
@@ -731,12 +726,14 @@ class _AppShellState extends ConsumerState<AppShell>
           extendBody: androidGlassNavigation || fullScreenNavigation,
           body: IndexedStack(index: index, children: screens),
           bottomNavigationBar: fullScreenNavigation
-              ? _RadiantNavigationBar(
-                  bottomSafeArea: navigationBottomMargin,
-                  selectedIndex: primaryTabs.contains(index)
-                      ? primaryTabs.indexOf(index)
-                      : 0,
-                  onSelected: (i) => setState(() => index = primaryTabs[i]),
+              ? Padding(
+                  padding: EdgeInsets.only(bottom: navigationBottomMargin),
+                  child: _RadiantNavigationBar(
+                    selectedIndex: primaryTabs.contains(index)
+                        ? primaryTabs.indexOf(index)
+                        : 0,
+                    onSelected: (i) => setState(() => index = primaryTabs[i]),
+                  ),
                 )
               : SafeArea(
                   top: false,
@@ -793,11 +790,9 @@ class _RadiantNavigationBar extends StatelessWidget {
   const _RadiantNavigationBar({
     required this.selectedIndex,
     required this.onSelected,
-    this.bottomSafeArea = 0,
   });
   final int selectedIndex;
   final ValueChanged<int> onSelected;
-  final double bottomSafeArea;
   static const _items = [
     (Icons.home_outlined, Icons.home_rounded, 'Home'),
     (Icons.auto_stories_outlined, Icons.auto_stories_rounded, 'Bible'),
@@ -820,8 +815,7 @@ class _RadiantNavigationBar extends StatelessWidget {
 
     return SizedBox(
       height:
-          (ios ? _iosNavigationBarHeight : _navigationBarHeight) +
-          (liquidGlass ? bottomSafeArea : 0),
+          ios ? _iosNavigationBarHeight : _navigationBarHeight,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           12,
@@ -835,7 +829,7 @@ class _RadiantNavigationBar extends StatelessWidget {
             child: androidGlass
                 ? _buildAndroidGlassBar(context, palette)
                 : liquidGlass
-                ? _buildLiquidGlassBar(palette, bottomSafeArea)
+                ? _buildLiquidGlassBar(palette)
                 : Material(
                     color: palette.navigation.withValues(alpha: .98),
                     elevation: 8,
@@ -855,13 +849,10 @@ class _RadiantNavigationBar extends StatelessWidget {
     );
   }
 
-  Widget _buildLiquidGlassBar(
-    VeralumePalette palette,
-    double bottomSafeArea,
-  ) {
+  Widget _buildLiquidGlassBar(VeralumePalette palette) {
     final radius = BorderRadius.circular(28);
     return SizedBox(
-      height: _navigationSurfaceHeight + bottomSafeArea,
+      height: _navigationSurfaceHeight,
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: radius,
