@@ -54,6 +54,7 @@ const _navigationBarHeight = 86.0;
 const _navigationSurfaceHeight = 72.0;
 const _navigationItemsBottomPadding = 10.0;
 const _samSamFooterClearance = 10.0;
+const _pwaFooterBottomGap = 12.0;
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -707,9 +708,10 @@ class _AppShellState extends ConsumerState<AppShell>
     final iosNavigation = defaultTargetPlatform == TargetPlatform.iOS;
     final fullScreenNavigation = kIsWeb || iosNavigation;
     final bottomViewPadding = MediaQuery.viewPaddingOf(context).bottom;
-    final navigationBottomMargin =
-        iosNavigation || (kIsWeb && bottomViewPadding > 0)
-        ? (bottomViewPadding > 2 ? bottomViewPadding - 2 : 0.0)
+    final navigationBottomMargin = iosNavigation || kIsWeb
+        ? (bottomViewPadding < _pwaFooterBottomGap
+              ? bottomViewPadding
+              : _pwaFooterBottomGap)
         : 0.0;
     final navigationBarHeight = fullScreenNavigation
         ? _iosNavigationBarHeight
