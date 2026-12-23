@@ -7315,7 +7315,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
               },
             ),
           ),
-          if (_messages.length == 1 && !_loadingConversation)
+          if (_messages.length == 1 && !_thinking)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -7336,7 +7336,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
             child: TextField(
               controller: _controller,
-              enabled: !_loadingConversation,
+              enabled: !_thinking,
               minLines: 1,
               maxLines: 4,
               textInputAction: TextInputAction.send,
