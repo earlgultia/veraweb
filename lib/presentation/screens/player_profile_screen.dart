@@ -27,7 +27,7 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
   String? _photoPath;
   bool _loading = true;
   bool get _showIosAnalytics =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+      defaultTargetPlatform == TargetPlatform.iOS;
 
   static const _ranks = <(String, IconData, int)>[
     ('Pathfinder', Icons.explore_rounded, 0),

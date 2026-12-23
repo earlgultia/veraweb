@@ -42,6 +42,7 @@ import 'faith_calendar_screen.dart';
 import 'biblical_map_screen.dart';
 import 'academy_screen.dart';
 import 'sermon_builder_screen.dart';
+import 'gratitude_jar_screen.dart';
 import 'privacy_policy_screen.dart';
 import 'games_hub_screen.dart';
 import 'player_profile_screen.dart';
@@ -1696,6 +1697,18 @@ class HomeScreen extends ConsumerWidget {
                           MaterialPageRoute(
                             builder: (_) =>
                                 SermonBuilderScreen(openPassage: openPassage),
+                          ),
+                        ),
+                        featured: true,
+                      ),
+                      _HomeAction(
+                        constraints.maxWidth,
+                        'Gratitude Jar',
+                        'Save daily thanks with Scripture and revisit monthly collections',
+                        Icons.local_florist_rounded,
+                        () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const GratitudeJarScreen(),
                           ),
                         ),
                         featured: true,
