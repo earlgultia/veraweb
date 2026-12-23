@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -19,6 +18,18 @@ extension on _MapRoute {
     _MapRoute.exodus => 'From Egypt through the wilderness',
     _MapRoute.paul => 'Across the eastern Mediterranean',
   };
+
+  String get waterLabel => switch (this) {
+    _MapRoute.holyLand => 'MEDITERRANEAN SEA',
+    _MapRoute.exodus => 'RED SEA',
+    _MapRoute.paul => 'MEDITERRANEAN SEA',
+  };
+
+  String get landLabel => switch (this) {
+    _MapRoute.holyLand => 'BIBLICAL LANDS',
+    _MapRoute.exodus => 'WILDERNESS JOURNEY',
+    _MapRoute.paul => 'MISSION ROUTES',
+  };
 }
 
 class BiblicalMapScreen extends StatefulWidget {
@@ -32,10 +43,8 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
   final _scrollController = ScrollController();
   final _searchController = TextEditingController();
   final _detailsKey = GlobalKey();
+  final _mapTransform = TransformationController();
   final _random = math.Random();
-  final ValueNotifier<double> _globeRotation = ValueNotifier(35.08);
-  final ValueNotifier<double> _globeZoom = ValueNotifier(1.35);
-  double _lastGestureScale = 1;
   int _selected = 0;
   _MapRoute _selectedMap = _MapRoute.holyLand;
   String _selectedRegion = 'All';
@@ -53,8 +62,7 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
   void dispose() {
     _scrollController.dispose();
     _searchController.dispose();
-    _globeRotation.dispose();
-    _globeZoom.dispose();
+    _mapTransform.dispose();
     super.dispose();
   }
 
@@ -898,17 +906,17 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Biblical World'),
+        title: const Text('Biblical Map'),
         actions: [
           IconButton(
-            tooltip: 'About this offline globe',
+            tooltip: 'About this illustrated map',
             onPressed: () => showAboutDialog(
               context: context,
-              applicationName: 'Interactive Biblical World',
+              applicationName: 'Interactive Biblical Map',
               children: const [
                 Text(
-                  'Explore biblical places on a locally rendered, rotatable '
-                  '3D-style globe. Locations are approximate and '
+                  'Explore selected places from the Bible on an offline, '
+                  'illustrated regional map. Locations are approximate and '
                   'the artwork is interpretive, not a surveyed map.',
                 ),
               ],
@@ -924,7 +932,7 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
           children: [
             Text(
-              'Explore the biblical world',
+              'Walk through the lands of Scripture',
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
                 fontFamily: 'serif',
@@ -932,7 +940,7 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
             ),
             const SizedBox(height: 5),
             Text(
-              'The Holy Land is centered to start. Drag to rotate, pinch or scroll to zoom, and tap a place to focus it.',
+              'Explore ${_places.length} places across ${_MapRoute.values.length} maps, all available offline.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -984,7 +992,7 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
                   final selected = map == _selectedMap;
                   return ChoiceChip(
                     avatar: Icon(switch (map) {
-                      _MapRoute.holyLand => Icons.public_rounded,
+                      _MapRoute.holyLand => Icons.map_rounded,
                       _MapRoute.exodus => Icons.route_rounded,
                       _MapRoute.paul => Icons.sailing_rounded,
                     }, size: 17),
@@ -1003,122 +1011,81 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
               ),
             ),
             const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _mapLabel(_selectedMap.waterLabel),
+                _mapLabel(_selectedMap.landLabel),
+              ],
+            ),
+            const SizedBox(height: 8),
             AspectRatio(
-              aspectRatio: 1,
-              child: ValueListenableBuilder<double>(
-                valueListenable: _globeRotation,
-                builder: (context, rotation, _) =>
-                    ValueListenableBuilder<double>(
-                      valueListenable: _globeZoom,
-                      builder: (context, zoom, _) => LayoutBuilder(
-                        builder: (context, constraints) {
-                          final size = constraints.biggest;
-                          final markerPositions = <int, Offset>{};
-                          for (final entry in visiblePlaces) {
-                            final point = _projectPlace(
-                              entry.$2,
-                              size,
-                              rotation,
-                              zoom,
-                            );
-                            if (point != null) {
-                              markerPositions[entry.$1] = point;
-                            }
-                          }
-                          return ClipRRect(
-                            borderRadius: BorderRadius.circular(26),
-                            child: Listener(
-                              onPointerSignal: (event) {
-                                if (event is PointerScrollEvent) {
-                                  _changeGlobeZoom(
-                                    event.scrollDelta.dy < 0 ? 1.1 : .9,
-                                  );
-                                }
-                              },
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onScaleStart: (_) => _lastGestureScale = 1,
-                                    onScaleUpdate: (details) {
-                                      _rotateGlobe(details.focalPointDelta.dx);
-                                      if (details.scale != _lastGestureScale) {
-                                        _changeGlobeZoom(
-                                          details.scale / _lastGestureScale,
-                                        );
-                                        _lastGestureScale = details.scale;
-                                      }
-                                    },
-                                    child: Stack(
-                                      fit: StackFit.expand,
-                                      children: [
-                                        CustomPaint(
-                                          painter: _GlobePainter(
-                                            rotation: rotation,
-                                            zoom: zoom,
-                                          ),
-                                        ),
-                                        for (final entry in visiblePlaces)
-                                          if (markerPositions[entry.$1] != null)
-                                            _placeMarker(
-                                              context,
-                                              entry.$2,
-                                              entry.$1,
-                                              markerPositions[entry.$1]!,
-                                            ),
-                                      ],
-                                    ),
+              aspectRatio: .88,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final size = constraints.biggest;
+                  final markerPositions = _layoutMarkers(visiblePlaces, size);
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(26),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        InteractiveViewer(
+                          transformationController: _mapTransform,
+                          minScale: 1,
+                          maxScale: 2.6,
+                          boundaryMargin: const EdgeInsets.all(56),
+                          child: SizedBox(
+                            width: size.width,
+                            height: size.height,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                CustomPaint(
+                                  painter: _RegionalMapPainter(_selectedMap),
+                                ),
+                                CustomPaint(
+                                  painter: _MarkerConnectorPainter(
+                                    places: visiblePlaces,
+                                    positions: markerPositions,
+                                    size: size,
+                                    selectedIndex: _selected,
                                   ),
-                                  Positioned(
-                                    right: 10,
-                                    top: 10,
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        IconButton.filledTonal(
-                                          tooltip: 'Zoom in',
-                                          onPressed: () =>
-                                              _changeGlobeZoom(1.2),
-                                          icon: const Icon(Icons.add_rounded),
-                                        ),
-                                        IconButton.filledTonal(
-                                          tooltip: 'Zoom out',
-                                          onPressed: () =>
-                                              _changeGlobeZoom(1 / 1.2),
-                                          icon: const Icon(
-                                            Icons.remove_rounded,
-                                          ),
-                                        ),
-                                        IconButton.filledTonal(
-                                          tooltip: 'Reset globe view',
-                                          onPressed: _resetGlobeView,
-                                          icon: const Icon(
-                                            Icons.center_focus_strong_rounded,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                ),
+                                for (final entry in visiblePlaces)
+                                  _placeMarker(
+                                    context,
+                                    entry.$2,
+                                    entry.$1,
+                                    markerPositions[entry.$1]!,
                                   ),
-                                  Positioned(
-                                    left: 10,
-                                    bottom: 10,
-                                    child: _mapLabel(
-                                      'DRAG TO ROTATE · PINCH TO ZOOM',
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              ],
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        ),
+                        Positioned(
+                          right: 10,
+                          top: 10,
+                          child: _MapZoomControls(
+                            scale: _mapTransform.value.getMaxScaleOnAxis(),
+                            onZoom: _zoomMap,
+                            onReset: _resetMap,
+                          ),
+                        ),
+                        Positioned(
+                          left: 10,
+                          bottom: 10,
+                          child: _mapLabel('PINCH TO ZOOM · TAP A PIN'),
+                        ),
+                      ],
                     ),
-                ),
+                  );
+                },
               ),
+            ),
             const SizedBox(height: 6),
             Text(
-              'Interactive offline globe · locations are approximate',
+              'Illustrated map · locations are approximate',
               textAlign: TextAlign.center,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -1209,7 +1176,7 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
     Offset center,
   ) {
     final selected = index == _selected;
-    final hitTarget = selected ? 42.0 : 24.0;
+    const hitTarget = 38.0;
     return Positioned(
       left: center.dx - hitTarget / 2,
       top: center.dy - hitTarget / 2,
@@ -1232,8 +1199,8 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
                 child: Center(
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
-                    width: selected ? 30 : 8,
-                    height: selected ? 30 : 8,
+                    width: selected ? 32 : 26,
+                    height: selected ? 32 : 26,
                     decoration: BoxDecoration(
                       color: selected ? const Color(0xFFFFE4A2) : AppTheme.gold,
                       shape: BoxShape.circle,
@@ -1251,13 +1218,11 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
                         ),
                       ],
                     ),
-                    child: selected
-                        ? Icon(
-                            place.icon,
-                            size: 16,
-                            color: const Color(0xFF382714),
-                          )
-                        : null,
+                    child: Icon(
+                      place.icon,
+                      size: selected ? 16 : 13,
+                      color: const Color(0xFF382714),
+                    ),
                   ),
                 ),
               ),
@@ -1268,12 +1233,66 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
     );
   }
 
+  Map<int, Offset> _layoutMarkers(
+    List<(int, _BiblicalPlace)> places,
+    Size size,
+  ) {
+    const edge = 22.0;
+    const minimumGap = 43.0;
+    final positions = <int, Offset>{};
+    final occupied = <Offset>[];
+
+    for (final entry in places) {
+      final origin = Offset(entry.$2.x * size.width, entry.$2.y * size.height);
+      final clampedOrigin = Offset(
+        origin.dx.clamp(edge, size.width - edge).toDouble(),
+        origin.dy.clamp(edge, size.height - edge).toDouble(),
+      );
+      var best = clampedOrigin;
+      var bestGap = -1.0;
+      var found = occupied.isEmpty;
+
+      for (var radius = 0.0; radius <= 150 && !found; radius += 14) {
+        final samples = radius == 0 ? 1 : 24;
+        for (var sample = 0; sample < samples; sample++) {
+          final angle = 2 * math.pi * sample / samples;
+          final candidate = Offset(
+            (clampedOrigin.dx + math.cos(angle) * radius)
+                .clamp(edge, size.width - edge)
+                .toDouble(),
+            (clampedOrigin.dy + math.sin(angle) * radius)
+                .clamp(edge, size.height - edge)
+                .toDouble(),
+          );
+          var nearest = double.infinity;
+          for (final point in occupied) {
+            nearest = math
+                .min(nearest, (point - candidate).distance)
+                .toDouble();
+          }
+          if (nearest > bestGap) {
+            bestGap = nearest;
+            best = candidate;
+          }
+          if (nearest >= minimumGap) {
+            best = candidate;
+            found = true;
+            break;
+          }
+        }
+      }
+
+      positions[entry.$1] = best;
+      occupied.add(best);
+    }
+    return positions;
+  }
+
   void _selectRegion(String region) => setState(() {
     _selectedRegion = region;
     final matches = _visiblePlaces;
     if (matches.isNotEmpty && !matches.any((place) => place.$1 == _selected)) {
       _selected = matches.first.$1;
-      _centerOnPlace(_selected);
     }
   });
 
@@ -1281,19 +1300,13 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
     if (_selectedMap == map) return;
     final firstPlace = _places.indexWhere((place) => place.map == map);
     if (firstPlace < 0) return;
+    _mapTransform.value = Matrix4.identity();
     _searchController.clear();
     setState(() {
       _selectedMap = map;
-      _globeRotation.value = switch (map) {
-        _MapRoute.holyLand => 35.08,
-        _MapRoute.exodus => 34,
-        _MapRoute.paul => 24,
-      };
-      _globeZoom.value = map == _MapRoute.holyLand ? 1.35 : 1;
       _selectedRegion = 'All';
       _query = '';
       _selected = firstPlace;
-      _centerOnPlace(firstPlace);
     });
   }
 
@@ -1307,7 +1320,6 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
     final matches = _visiblePlaces;
     if (matches.isNotEmpty && !matches.any((place) => place.$1 == _selected)) {
       _selected = matches.first.$1;
-      _centerOnPlace(_selected);
     }
   });
 
@@ -1317,61 +1329,26 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
     final choice = options[_random.nextInt(options.length)];
     setState(() {
       _selected = choice.$1;
-      _centerOnPlace(choice.$1);
     });
     _revealDetails();
   }
 
-  void _rotateGlobe(double deltaX) {
-    _globeRotation.value = (_globeRotation.value - deltaX * .45) % 360;
+  void _zoomMap(double amount) {
+    final scale = _mapTransform.value.getMaxScaleOnAxis();
+    final nextScale = (scale * amount).clamp(1.0, 2.6);
+    _mapTransform.value = Matrix4.identity()
+      ..scaleByDouble(nextScale, nextScale, 1, 1);
+    setState(() {});
   }
 
-  void _changeGlobeZoom(double factor) {
-    _globeZoom.value = (_globeZoom.value * factor).clamp(.8, 2.3).toDouble();
-  }
-
-  void _resetGlobeView() {
-    _globeRotation.value = switch (_selectedMap) {
-      _MapRoute.holyLand => 35.08,
-      _MapRoute.exodus => 34,
-      _MapRoute.paul => 24,
-    };
-    _globeZoom.value = _selectedMap == _MapRoute.holyLand ? 1.35 : 1;
-  }
-
-  (double, double) _coordinatesForPlace(_BiblicalPlace place) => switch (place.map) {
-    _MapRoute.holyLand => (25 + place.x * 18, 42 - place.y * 18),
-    _MapRoute.exodus => (26 + place.x * 15, 35 - place.y * 17),
-    _MapRoute.paul => (5 + place.x * 42, 52 - place.y * 25),
-  };
-
-  void _centerOnPlace(int index) {
-    _globeRotation.value = _coordinatesForPlace(_places[index]).$1;
-    _globeZoom.value = 1.7;
-  }
-
-  Offset? _projectPlace(
-    _BiblicalPlace place,
-    Size size,
-    double rotation,
-    double zoom,
-  ) {
-    final (longitude, latitude) = _coordinatesForPlace(place);
-    final latitudeRadians = latitude * math.pi / 180;
-    final longitudeRadians = (longitude - rotation) * math.pi / 180;
-    final depth = math.cos(latitudeRadians) * math.cos(longitudeRadians);
-    if (depth < -.035) return null;
-    final radius = math.min(size.width, size.height) * .405 * zoom;
-    return Offset(
-      size.width / 2 + radius * math.cos(latitudeRadians) * math.sin(longitudeRadians),
-      size.height / 2 - radius * math.sin(latitudeRadians),
-    );
+  void _resetMap() {
+    _mapTransform.value = Matrix4.identity();
+    setState(() {});
   }
 
   void _selectPlaceFromList(int index) {
     setState(() {
       _selected = index;
-      _centerOnPlace(index);
     });
     _revealDetails();
   }
@@ -1443,10 +1420,7 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
     final current = places.indexWhere((entry) => entry.$1 == _selected);
     final start = current < 0 ? 0 : current;
     final next = (start + direction + places.length) % places.length;
-    setState(() {
-      _selected = places[next].$1;
-      _centerOnPlace(_selected);
-    });
+    setState(() => _selected = places[next].$1);
   }
 
   void _revealDetails() {
@@ -1533,15 +1507,6 @@ class _PlaceDetails extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'PLACE & BIBLICAL EVENT',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: AppTheme.gold,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 5),
                 Text(
                   place.name,
                   style: theme.textTheme.titleLarge?.copyWith(
@@ -1662,189 +1627,579 @@ class _BiblicalPlace {
   final _Scene scene;
 }
 
-class _GlobePainter extends CustomPainter {
-  const _GlobePainter({required this.rotation, required this.zoom});
+class _MapZoomControls extends StatelessWidget {
+  const _MapZoomControls({
+    required this.scale,
+    required this.onZoom,
+    required this.onReset,
+  });
 
-  final double rotation;
-  final double zoom;
-
-  static const _continents = <List<(double, double)>>[
-    [
-      (-12, 35), (-9, 44), (-4, 49), (5, 52), (8, 59), (20, 65),
-      (31, 60), (42, 53), (39, 45), (30, 41), (23, 36), (13, 38), (4, 36),
-    ],
-    [
-      (-17, 34), (-5, 37), (9, 36), (22, 32), (34, 25), (42, 12),
-      (37, -5), (29, -17), (22, -34), (12, -35), (2, -25), (-4, -5),
-      (-13, 10), (-17, 23),
-    ],
-    [
-      (32, 68), (55, 72), (84, 66), (106, 58), (128, 50), (145, 39),
-      (132, 27), (119, 17), (105, 8), (92, 17), (78, 10), (66, 23),
-      (53, 29), (45, 41), (37, 52),
-    ],
-    [
-      (-128, 52), (-115, 62), (-97, 58), (-82, 50), (-66, 46), (-80, 30),
-      (-97, 18), (-110, 27), (-121, 39),
-    ],
-    [
-      (-79, 12), (-68, 8), (-51, -2), (-44, -18), (-54, -34), (-68, -55),
-      (-76, -35), (-81, -12),
-    ],
-    [(112, -12), (131, -11), (151, -22), (145, -38), (126, -43), (114, -29)],
-  ];
+  final double scale;
+  final ValueChanged<double> onZoom;
+  final VoidCallback onReset;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final radius = math.min(size.width, size.height) * .43 * zoom;
-    final center = Offset(size.width / 2, size.height / 2);
-    canvas.drawCircle(
-      center.translate(0, radius * .08),
-      radius * 1.02,
-      Paint()
-        ..color = const Color(0xAA061525)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
-    );
-    final globe = Path()..addOval(Rect.fromCircle(center: center, radius: radius));
-    canvas.drawPath(
-      globe,
-      Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(-.36, -.44),
-          radius: 1.28,
-          colors: [Color(0xFF3F9CAE), Color(0xFF17627A), Color(0xFF0B2945)],
-          stops: [0, .58, 1],
-        ).createShader(Rect.fromCircle(center: center, radius: radius)),
-    );
+  Widget build(BuildContext context) => Material(
+    color: Theme.of(context).colorScheme.surface.withValues(alpha: .94),
+    elevation: 4,
+    borderRadius: BorderRadius.circular(16),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: 'Zoom in',
+          visualDensity: VisualDensity.compact,
+          onPressed: scale >= 2.55 ? null : () => onZoom(1.35),
+          icon: const Icon(Icons.add_rounded),
+        ),
+        IconButton(
+          tooltip: 'Reset map zoom',
+          visualDensity: VisualDensity.compact,
+          onPressed: scale <= 1.02 ? null : onReset,
+          icon: const Icon(Icons.center_focus_strong_rounded, size: 19),
+        ),
+        IconButton(
+          tooltip: 'Zoom out',
+          visualDensity: VisualDensity.compact,
+          onPressed: scale <= 1.02 ? null : () => onZoom(.75),
+          icon: const Icon(Icons.remove_rounded),
+        ),
+      ],
+    ),
+  );
+}
 
-    canvas.save();
-    canvas.clipPath(globe);
-    _paintGrid(canvas, center, radius);
-    _paintContinents(canvas, center, radius);
-    final easternMed = _project(center, radius, 34, 31);
-    if (easternMed != null) {
+class _MarkerConnectorPainter extends CustomPainter {
+  const _MarkerConnectorPainter({
+    required this.places,
+    required this.positions,
+    required this.size,
+    required this.selectedIndex,
+  });
+
+  final List<(int, _BiblicalPlace)> places;
+  final Map<int, Offset> positions;
+  final Size size;
+  final int selectedIndex;
+
+  @override
+  void paint(Canvas canvas, Size canvasSize) {
+    for (final entry in places) {
+      final origin = Offset(entry.$2.x * size.width, entry.$2.y * size.height);
+      final marker = positions[entry.$1];
+      if (marker == null || (marker - origin).distance < 18) continue;
+      final selected = entry.$1 == selectedIndex;
+      canvas.drawLine(
+        origin,
+        marker,
+        Paint()
+          ..color = AppTheme.gold.withValues(alpha: selected ? .9 : .46)
+          ..strokeWidth = selected ? 1.8 : 1.2,
+      );
       canvas.drawCircle(
-        easternMed,
-        5,
+        origin,
+        selected ? 3 : 2,
         Paint()..color = AppTheme.gold.withValues(alpha: .72),
       );
-      canvas.drawCircle(
-        easternMed,
-        15,
-        Paint()
-          ..color = AppTheme.gold.withValues(alpha: .2)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2,
-      );
     }
-    canvas.drawCircle(
-      center.translate(-radius * .2, -radius * .29),
-      radius * .55,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            Colors.white.withValues(alpha: .10),
-            Colors.white.withValues(alpha: .025),
-            Colors.transparent,
-          ],
-        ).createShader(Rect.fromCircle(center: center, radius: radius)),
-    );
-    canvas.restore();
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..color = Colors.white.withValues(alpha: .54)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4,
-    );
-  }
-
-  void _paintGrid(Canvas canvas, Offset center, double radius) {
-    final paint = Paint()
-      ..color = const Color(0x5579D3D3)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = .8;
-    for (var latitude = -60; latitude <= 60; latitude += 30) {
-      final path = Path();
-      var drawing = false;
-      for (var longitude = -180; longitude <= 180; longitude += 3) {
-        final point = _project(center, radius, longitude.toDouble(), latitude.toDouble());
-        if (point == null) {
-          drawing = false;
-        } else {
-          if (!drawing) path.moveTo(point.dx, point.dy);
-          path.lineTo(point.dx, point.dy);
-          drawing = true;
-        }
-      }
-      canvas.drawPath(path, paint);
-    }
-    for (var longitude = -180; longitude < 180; longitude += 30) {
-      final path = Path();
-      var drawing = false;
-      for (var latitude = -87; latitude <= 87; latitude += 3) {
-        final point = _project(center, radius, longitude.toDouble(), latitude.toDouble());
-        if (point == null) {
-          drawing = false;
-        } else {
-          if (!drawing) path.moveTo(point.dx, point.dy);
-          path.lineTo(point.dx, point.dy);
-          drawing = true;
-        }
-      }
-      canvas.drawPath(path, paint);
-    }
-  }
-
-  void _paintContinents(Canvas canvas, Offset center, double radius) {
-    for (final points in _continents) {
-      final visible = points
-          .map((point) => _project(center, radius, point.$1, point.$2))
-          .whereType<Offset>()
-          .toList(growable: false);
-      if (visible.length < 3) continue;
-      final path = Path()..moveTo(visible.first.dx, visible.first.dy);
-      for (final point in visible.skip(1)) {
-        path.lineTo(point.dx, point.dy);
-      }
-      path.close();
-      canvas.drawPath(
-        path,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF9EA96D), Color(0xFF647A56), Color(0xFF3F644F)],
-          ).createShader(Rect.fromCircle(center: center, radius: radius)),
-      );
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = const Color(0x887FD3AB)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1,
-      );
-    }
-  }
-
-  Offset? _project(Offset center, double radius, double longitude, double latitude) {
-    final lat = latitude * math.pi / 180;
-    final lon = (longitude - rotation) * math.pi / 180;
-    final depth = math.cos(lat) * math.cos(lon);
-    if (depth < 0) return null;
-    return Offset(
-      center.dx + radius * math.cos(lat) * math.sin(lon),
-      center.dy - radius * math.sin(lat),
-    );
   }
 
   @override
-  bool shouldRepaint(covariant _GlobePainter oldDelegate) =>
-      oldDelegate.rotation != rotation || oldDelegate.zoom != zoom;
+  bool shouldRepaint(covariant _MarkerConnectorPainter oldDelegate) =>
+      oldDelegate.positions != positions ||
+      oldDelegate.places.length != places.length ||
+      oldDelegate.selectedIndex != selectedIndex;
 }
 
 enum _Scene { city, hills, lake, walls, river }
+
+class _RegionalMapPainter extends CustomPainter {
+  const _RegionalMapPainter(this.map);
+
+  final _MapRoute map;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF173C53), Color(0xFF102B43), Color(0xFF102235)],
+        ).createShader(rect),
+    );
+
+    if (map == _MapRoute.exodus) {
+      _paintExodus(canvas, size);
+      return;
+    }
+    if (map == _MapRoute.paul) {
+      _paintPaulJourneys(canvas, size);
+      return;
+    }
+
+    final land = Path()
+      ..moveTo(size.width * .36, size.height * -.02)
+      ..cubicTo(
+        size.width * .31,
+        size.height * .12,
+        size.width * .42,
+        size.height * .19,
+        size.width * .34,
+        size.height * .29,
+      )
+      ..cubicTo(
+        size.width * .39,
+        size.height * .39,
+        size.width * .32,
+        size.height * .48,
+        size.width * .43,
+        size.height * .57,
+      )
+      ..cubicTo(
+        size.width * .40,
+        size.height * .68,
+        size.width * .50,
+        size.height * .76,
+        size.width * .47,
+        size.height * .87,
+      )
+      ..cubicTo(
+        size.width * .53,
+        size.height * .96,
+        size.width * .61,
+        size.height * 1.02,
+        size.width * .67,
+        size.height * 1.03,
+      )
+      ..lineTo(size.width * 1.04, size.height * 1.03)
+      ..lineTo(size.width * 1.04, size.height * -.02)
+      ..close();
+    canvas.drawPath(
+      land,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFD6C79E), Color(0xFFAFAC7A), Color(0xFF777D5F)],
+        ).createShader(rect),
+    );
+
+    final coast = Paint()
+      ..color = const Color(0xFFE3D4AA).withValues(alpha: .65)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    canvas.drawPath(land, coast);
+
+    final contours = Paint()
+      ..color = const Color(0xFF645F49).withValues(alpha: .2)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    for (var i = 0; i < 7; i++) {
+      final y = size.height * (.12 + i * .115);
+      final contour = Path()
+        ..moveTo(size.width * .43, y)
+        ..cubicTo(
+          size.width * .56,
+          y - 20,
+          size.width * .62,
+          y + 30,
+          size.width * 1.02,
+          y - 6,
+        );
+      canvas.drawPath(contour, contours);
+    }
+
+    final sea = Paint()
+      ..color = const Color(0xFF609197).withValues(alpha: .72)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * .035
+      ..strokeCap = StrokeCap.round;
+    final galilee = Path()
+      ..moveTo(size.width * .72, size.height * .28)
+      ..cubicTo(
+        size.width * .67,
+        size.height * .26,
+        size.width * .68,
+        size.height * .36,
+        size.width * .74,
+        size.height * .37,
+      )
+      ..cubicTo(
+        size.width * .80,
+        size.height * .38,
+        size.width * .79,
+        size.height * .29,
+        size.width * .72,
+        size.height * .28,
+      );
+    canvas.drawPath(galilee, sea..style = PaintingStyle.fill);
+
+    final deadSea = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: Offset(size.width * .72, size.height * .68),
+        width: size.width * .055,
+        height: size.height * .13,
+      ),
+      const Radius.circular(14),
+    );
+    canvas.drawRRect(deadSea, Paint()..color = const Color(0xFF609197));
+
+    final river = Path()
+      ..moveTo(size.width * .73, size.height * .38)
+      ..cubicTo(
+        size.width * .67,
+        size.height * .48,
+        size.width * .79,
+        size.height * .50,
+        size.width * .72,
+        size.height * .61,
+      );
+    canvas.drawPath(
+      river,
+      Paint()
+        ..color = const Color(0xFF5C9294)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..strokeCap = StrokeCap.round,
+    );
+
+    final route = Path()
+      ..moveTo(size.width * .50, size.height * .70)
+      ..quadraticBezierTo(
+        size.width * .57,
+        size.height * .66,
+        size.width * .56,
+        size.height * .64,
+      )
+      ..quadraticBezierTo(
+        size.width * .53,
+        size.height * .42,
+        size.width * .50,
+        size.height * .28,
+      );
+    canvas.drawPath(
+      route,
+      Paint()
+        ..color = const Color(0xFF9C6B2E).withValues(alpha: .68)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+
+    final typography = TextPainter(textDirection: TextDirection.ltr);
+    void label(String value, double x, double y, {bool italic = false}) {
+      typography.text = TextSpan(
+        text: value,
+        style: TextStyle(
+          color: italic ? const Color(0xFFD5D9CB) : const Color(0xFF4E4C3E),
+          fontSize: italic ? 10 : 9,
+          fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+          letterSpacing: italic ? .6 : 1.2,
+          fontWeight: FontWeight.w700,
+        ),
+      );
+      typography.layout();
+      typography.paint(canvas, Offset(x, y));
+    }
+
+    label('GALILEE', size.width * .47, size.height * .15);
+    label('SAMARIA', size.width * .40, size.height * .43);
+    label('JUDEA', size.width * .47, size.height * .79);
+    label('Dead Sea', size.width * .75, size.height * .70, italic: true);
+  }
+
+  void _paintExodus(Canvas canvas, Size size) {
+    final landPaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFD8C495), Color(0xFFB99A64), Color(0xFF8E805D)],
+      ).createShader(Offset.zero & size);
+    final egypt = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width * .42, 0)
+      ..cubicTo(
+        size.width * .40,
+        size.height * .24,
+        size.width * .48,
+        size.height * .36,
+        size.width * .38,
+        size.height * .53,
+      )
+      ..cubicTo(
+        size.width * .32,
+        size.height * .68,
+        size.width * .43,
+        size.height * .86,
+        size.width * .40,
+        size.height,
+      )
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(egypt, landPaint);
+
+    final sinai = Path()
+      ..moveTo(size.width * .37, size.height * .39)
+      ..cubicTo(
+        size.width * .53,
+        size.height * .39,
+        size.width * .69,
+        size.height * .45,
+        size.width * .74,
+        size.height * .59,
+      )
+      ..lineTo(size.width * .64, size.height * 1.03)
+      ..cubicTo(
+        size.width * .55,
+        size.height * .88,
+        size.width * .46,
+        size.height * .72,
+        size.width * .37,
+        size.height * .39,
+      )
+      ..close();
+    canvas.drawPath(
+      sinai,
+      Paint()..color = const Color(0xFFC1A36F).withValues(alpha: .94),
+    );
+
+    final canaan = Path()
+      ..moveTo(size.width * .71, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width, size.height)
+      ..lineTo(size.width * .65, size.height)
+      ..cubicTo(
+        size.width * .73,
+        size.height * .75,
+        size.width * .76,
+        size.height * .58,
+        size.width * .69,
+        size.height * .42,
+      )
+      ..close();
+    canvas.drawPath(canaan, landPaint);
+
+    final coast = Paint()
+      ..color = const Color(0xFFE6D8B5).withValues(alpha: .68)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    canvas.drawPath(egypt, coast);
+    canvas.drawPath(sinai, coast);
+    canvas.drawPath(canaan, coast);
+
+    final gulf = Paint()
+      ..color = const Color(0xFF73A9A6).withValues(alpha: .72)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * .07
+      ..strokeCap = StrokeCap.round;
+    final gulfOfSuez = Path()
+      ..moveTo(size.width * .39, size.height * .43)
+      ..cubicTo(
+        size.width * .35,
+        size.height * .58,
+        size.width * .43,
+        size.height * .73,
+        size.width * .48,
+        size.height * .93,
+      );
+    final gulfOfAqaba = Path()
+      ..moveTo(size.width * .64, size.height * .55)
+      ..cubicTo(
+        size.width * .68,
+        size.height * .66,
+        size.width * .67,
+        size.height * .82,
+        size.width * .70,
+        size.height * .98,
+      );
+    canvas.drawPath(gulfOfSuez, gulf);
+    canvas.drawPath(gulfOfAqaba, gulf);
+
+    final route = Path()
+      ..moveTo(size.width * .18, size.height * .22)
+      ..lineTo(size.width * .28, size.height * .31)
+      ..lineTo(size.width * .34, size.height * .41)
+      ..lineTo(size.width * .34, size.height * .54)
+      ..quadraticBezierTo(
+        size.width * .40,
+        size.height * .61,
+        size.width * .46,
+        size.height * .62,
+      )
+      ..lineTo(size.width * .51, size.height * .70)
+      ..lineTo(size.width * .68, size.height * .77)
+      ..lineTo(size.width * .80, size.height * .46)
+      ..lineTo(size.width * .88, size.height * .34)
+      ..lineTo(size.width * .88, size.height * .28);
+    canvas.drawPath(
+      route,
+      Paint()
+        ..color = const Color(0xFF9B6030).withValues(alpha: .82)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    _label(canvas, 'EGYPT', size.width * .10, size.height * .10);
+    _label(canvas, 'SINAI', size.width * .49, size.height * .84);
+    _label(canvas, 'MOAB', size.width * .79, size.height * .17);
+    _label(
+      canvas,
+      'RED SEA',
+      size.width * .06,
+      size.height * .65,
+      italic: true,
+    );
+  }
+
+  void _paintPaulJourneys(Canvas canvas, Size size) {
+    final landPaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFD5C69C), Color(0xFFB2AC82), Color(0xFF81866E)],
+      ).createShader(Offset.zero & size);
+    final italy = Path()
+      ..moveTo(size.width * .04, size.height * .13)
+      ..lineTo(size.width * .25, size.height * .10)
+      ..cubicTo(
+        size.width * .31,
+        size.height * .29,
+        size.width * .21,
+        size.height * .42,
+        size.width * .28,
+        size.height * .54,
+      )
+      ..lineTo(size.width * .20, size.height * .83)
+      ..lineTo(size.width * .08, size.height * .72)
+      ..close();
+    final greece = Path()
+      ..moveTo(size.width * .25, size.height * .17)
+      ..cubicTo(
+        size.width * .42,
+        size.height * .18,
+        size.width * .52,
+        size.height * .32,
+        size.width * .49,
+        size.height * .45,
+      )
+      ..lineTo(size.width * .43, size.height * .55)
+      ..lineTo(size.width * .37, size.height * .71)
+      ..lineTo(size.width * .29, size.height * .62)
+      ..lineTo(size.width * .34, size.height * .48)
+      ..lineTo(size.width * .25, size.height * .39)
+      ..close();
+    final asiaMinor = Path()
+      ..moveTo(size.width * .43, size.height * .09)
+      ..cubicTo(
+        size.width * .61,
+        size.height * .05,
+        size.width * .88,
+        size.height * .11,
+        size.width * 1.03,
+        size.height * .23,
+      )
+      ..lineTo(size.width * 1.03, size.height * .50)
+      ..cubicTo(
+        size.width * .84,
+        size.height * .57,
+        size.width * .68,
+        size.height * .52,
+        size.width * .48,
+        size.height * .46,
+      )
+      ..close();
+    for (final land in [italy, greece, asiaMinor]) {
+      canvas.drawPath(land, landPaint);
+      canvas.drawPath(
+        land,
+        Paint()
+          ..color = const Color(0xFFE6D8B5).withValues(alpha: .68)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    }
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(size.width * .73, size.height * .72),
+        width: size.width * .18,
+        height: size.height * .08,
+      ),
+      Paint()..color = const Color(0xFFC4AF7C),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(size.width * .52, size.height * .79),
+        width: size.width * .20,
+        height: size.height * .045,
+      ),
+      Paint()..color = const Color(0xFFC4AF7C),
+    );
+
+    final route = Path()
+      ..moveTo(size.width * .91, size.height * .31)
+      ..lineTo(size.width * .76, size.height * .70)
+      ..lineTo(size.width * .72, size.height * .76)
+      ..lineTo(size.width * .75, size.height * .51)
+      ..lineTo(size.width * .66, size.height * .43)
+      ..lineTo(size.width * .69, size.height * .50)
+      ..lineTo(size.width * .63, size.height * .56)
+      ..lineTo(size.width * .70, size.height * .60)
+      ..lineTo(size.width * .54, size.height * .39)
+      ..lineTo(size.width * .44, size.height * .32)
+      ..lineTo(size.width * .40, size.height * .39)
+      ..lineTo(size.width * .38, size.height * .45)
+      ..lineTo(size.width * .34, size.height * .58)
+      ..lineTo(size.width * .31, size.height * .63)
+      ..lineTo(size.width * .52, size.height * .49)
+      ..lineTo(size.width * .19, size.height * .77)
+      ..lineTo(size.width * .16, size.height * .40);
+    canvas.drawPath(
+      route,
+      Paint()
+        ..color = const Color(0xFF9B6030).withValues(alpha: .82)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    _label(canvas, 'ITALY', size.width * .08, size.height * .26);
+    _label(canvas, 'GREECE', size.width * .28, size.height * .27);
+    _label(canvas, 'ASIA MINOR', size.width * .59, size.height * .17);
+    _label(canvas, 'CYPRUS', size.width * .69, size.height * .73, italic: true);
+  }
+
+  void _label(
+    Canvas canvas,
+    String value,
+    double x,
+    double y, {
+    bool italic = false,
+  }) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: value,
+        style: TextStyle(
+          color: italic ? const Color(0xFFD5D9CB) : const Color(0xFF4E4C3E),
+          fontSize: italic ? 10 : 9,
+          fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+          letterSpacing: italic ? .6 : 1.2,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    painter.paint(canvas, Offset(x, y));
+  }
+
+  @override
+  bool shouldRepaint(covariant _RegionalMapPainter oldDelegate) =>
+      oldDelegate.map != map;
+}
+
 class _LocationScenePainter extends CustomPainter {
   const _LocationScenePainter(this.scene);
   final _Scene scene;

@@ -1847,9 +1847,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                       _HomeAction(
                         constraints.maxWidth,
-                        'Interactive Biblical World',
-                        'Rotate an offline 3D globe to explore places and events from Scripture',
-                        Icons.public_rounded,
+                        'Interactive Biblical Map',
+                        'Explore places from Scripture offline',
+                        Icons.map_rounded,
                         () => Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => const BiblicalMapScreen(),
