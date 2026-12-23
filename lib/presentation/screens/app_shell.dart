@@ -7197,7 +7197,7 @@ class SamSamStudioScreen extends StatelessWidget {
                     MaterialPageRoute<void>(
                       builder: (_) => SamSamScreen(conversationId: id),
                     ),
-                  ),
+                  );
                 },
               ),
             ),
@@ -7699,7 +7699,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
                     MaterialPageRoute<void>(
                       builder: (_) => SamSamScreen(conversationId: id),
                     ),
-                  ),
+                  );
                 },
               ),
             ),
