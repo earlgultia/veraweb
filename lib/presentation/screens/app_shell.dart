@@ -1323,46 +1323,50 @@ class HomeScreen extends ConsumerWidget {
       title: 'VERALUME iOS',
       titleWidget: Semantics(
         label: 'VERALUME iOS',
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'VERALUME',
-              style: TextStyle(
-                color: AppTheme.gold,
-                fontFamily: 'serif',
-                fontSize: 30,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 5.2,
-              ),
-            ),
-            const SizedBox(width: 7),
-            ShaderMask(
-              blendMode: BlendMode.srcIn,
-              shaderCallback: (bounds) => const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFF6E747C),
-                  Color(0xFFE5E8EC),
-                  Color(0xFF8A9199),
-                  Color(0xFFC8CDD2),
-                ],
-                stops: [0, .32, .68, 1],
-              ).createShader(bounds),
-              child: const Text(
-                'iOS',
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'VERALUME',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppTheme.gold,
                   fontFamily: 'serif',
-                  fontSize: 20,
-                  fontStyle: FontStyle.italic,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: .3,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 5.2,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(width: 7),
+              ShaderMask(
+                blendMode: BlendMode.srcIn,
+                shaderCallback: (bounds) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFF343A42),
+                    Color(0xFF69717B),
+                    Color(0xFF414850),
+                    Color(0xFF252B32),
+                  ],
+                  stops: [0, .32, .68, 1],
+                ).createShader(bounds),
+                child: const Text(
+                  'iOS',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontFamily: 'serif',
+                    fontSize: 20,
+                    fontStyle: FontStyle.italic,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: .3,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       highlightTitle: true,
