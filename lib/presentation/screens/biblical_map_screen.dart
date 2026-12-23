@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -32,7 +33,9 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
   final _searchController = TextEditingController();
   final _detailsKey = GlobalKey();
   final _random = math.Random();
-  final ValueNotifier<double> _globeRotation = ValueNotifier(32);
+  final ValueNotifier<double> _globeRotation = ValueNotifier(35.08);
+  final ValueNotifier<double> _globeZoom = ValueNotifier(1.35);
+  double _lastGestureScale = 1;
   int _selected = 0;
   _MapRoute _selectedMap = _MapRoute.holyLand;
   String _selectedRegion = 'All';
@@ -51,6 +54,7 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
     _scrollController.dispose();
     _searchController.dispose();
     _globeRotation.dispose();
+    _globeZoom.dispose();
     super.dispose();
   }
 
@@ -928,7 +932,7 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
             ),
             const SizedBox(height: 5),
             Text(
-              'Rotate the offline globe to explore ${_places.length} places and their biblical events.',
+              'The Holy Land is centered to start. Drag to rotate, pinch or scroll to zoom, and tap a place to focus it.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -1003,66 +1007,113 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
               aspectRatio: 1,
               child: ValueListenableBuilder<double>(
                 valueListenable: _globeRotation,
-                builder: (context, rotation, _) => LayoutBuilder(
-                  builder: (context, constraints) {
-                    final size = constraints.biggest;
-                    final markerPositions = <int, Offset>{};
-                    for (final entry in visiblePlaces) {
-                      final point = _projectPlace(entry.$2, size, rotation);
-                      if (point != null) markerPositions[entry.$1] = point;
-                    }
-                    return ClipRRect(
-                      borderRadius: BorderRadius.circular(26),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onHorizontalDragUpdate: (details) =>
-                                _rotateGlobe(details.delta.dx),
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                CustomPaint(
-                                  painter: _GlobePainter(rotation: rotation),
-                                ),
-                                for (final entry in visiblePlaces)
-                                  if (markerPositions[entry.$1] != null)
-                                    _placeMarker(
-                                      context,
-                                      entry.$2,
-                                      entry.$1,
-                                      markerPositions[entry.$1]!,
-                                    ),
-                              ],
-                            ),
-                          ),
-                          Positioned(
-                            right: 10,
-                            top: 10,
-                            child: IconButton.filledTonal(
-                              tooltip: 'Center the globe on biblical regions',
-                              onPressed: () {
-                                _globeRotation.value = switch (_selectedMap) {
-                                  _MapRoute.holyLand => 32,
-                                  _MapRoute.exodus => 34,
-                                  _MapRoute.paul => 24,
-                                };
+                builder: (context, rotation, _) =>
+                    ValueListenableBuilder<double>(
+                      valueListenable: _globeZoom,
+                      builder: (context, zoom, _) => LayoutBuilder(
+                        builder: (context, constraints) {
+                          final size = constraints.biggest;
+                          final markerPositions = <int, Offset>{};
+                          for (final entry in visiblePlaces) {
+                            final point = _projectPlace(
+                              entry.$2,
+                              size,
+                              rotation,
+                              zoom,
+                            );
+                            if (point != null) {
+                              markerPositions[entry.$1] = point;
+                            }
+                          }
+                          return ClipRRect(
+                            borderRadius: BorderRadius.circular(26),
+                            child: Listener(
+                              onPointerSignal: (event) {
+                                if (event is PointerScrollEvent) {
+                                  _changeGlobeZoom(
+                                    event.scrollDelta.dy < 0 ? 1.1 : .9,
+                                  );
+                                }
                               },
-                              icon: const Icon(
-                                Icons.center_focus_strong_rounded,
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onScaleStart: (_) => _lastGestureScale = 1,
+                                    onScaleUpdate: (details) {
+                                      _rotateGlobe(details.focalPointDelta.dx);
+                                      if (details.scale != _lastGestureScale) {
+                                        _changeGlobeZoom(
+                                          details.scale / _lastGestureScale,
+                                        );
+                                        _lastGestureScale = details.scale;
+                                      }
+                                    },
+                                    child: Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        CustomPaint(
+                                          painter: _GlobePainter(
+                                            rotation: rotation,
+                                            zoom: zoom,
+                                          ),
+                                        ),
+                                        for (final entry in visiblePlaces)
+                                          if (markerPositions[entry.$1] != null)
+                                            _placeMarker(
+                                              context,
+                                              entry.$2,
+                                              entry.$1,
+                                              markerPositions[entry.$1]!,
+                                            ),
+                                      ],
+                                    ),
+                                  ),
+                                  Positioned(
+                                    right: 10,
+                                    top: 10,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton.filledTonal(
+                                          tooltip: 'Zoom in',
+                                          onPressed: () =>
+                                              _changeGlobeZoom(1.2),
+                                          icon: const Icon(Icons.add_rounded),
+                                        ),
+                                        IconButton.filledTonal(
+                                          tooltip: 'Zoom out',
+                                          onPressed: () =>
+                                              _changeGlobeZoom(1 / 1.2),
+                                          icon: const Icon(
+                                            Icons.remove_rounded,
+                                          ),
+                                        ),
+                                        IconButton.filledTonal(
+                                          tooltip: 'Reset globe view',
+                                          onPressed: _resetGlobeView,
+                                          icon: const Icon(
+                                            Icons.center_focus_strong_rounded,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Positioned(
+                                    left: 10,
+                                    bottom: 10,
+                                    child: _mapLabel(
+                                      'DRAG TO ROTATE · PINCH TO ZOOM',
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-                          Positioned(
-                            left: 10,
-                            bottom: 10,
-                            child: _mapLabel('DRAG TO ROTATE · TAP A PLACE'),
-                          ),
-                        ],
+                          );
+                        },
                       ),
-                    );
-                  },
+                    ),
                 ),
               ),
             ),
@@ -1235,10 +1286,11 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
     setState(() {
       _selectedMap = map;
       _globeRotation.value = switch (map) {
-        _MapRoute.holyLand => 32,
+        _MapRoute.holyLand => 35.08,
         _MapRoute.exodus => 34,
         _MapRoute.paul => 24,
       };
+      _globeZoom.value = map == _MapRoute.holyLand ? 1.35 : 1;
       _selectedRegion = 'All';
       _query = '';
       _selected = firstPlace;
@@ -1275,6 +1327,19 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
     _globeRotation.value = (_globeRotation.value - deltaX * .45) % 360;
   }
 
+  void _changeGlobeZoom(double factor) {
+    _globeZoom.value = (_globeZoom.value * factor).clamp(.8, 2.3).toDouble();
+  }
+
+  void _resetGlobeView() {
+    _globeRotation.value = switch (_selectedMap) {
+      _MapRoute.holyLand => 35.08,
+      _MapRoute.exodus => 34,
+      _MapRoute.paul => 24,
+    };
+    _globeZoom.value = _selectedMap == _MapRoute.holyLand ? 1.35 : 1;
+  }
+
   (double, double) _coordinatesForPlace(_BiblicalPlace place) => switch (place.map) {
     _MapRoute.holyLand => (25 + place.x * 18, 42 - place.y * 18),
     _MapRoute.exodus => (26 + place.x * 15, 35 - place.y * 17),
@@ -1283,15 +1348,21 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
 
   void _centerOnPlace(int index) {
     _globeRotation.value = _coordinatesForPlace(_places[index]).$1;
+    _globeZoom.value = 1.7;
   }
 
-  Offset? _projectPlace(_BiblicalPlace place, Size size, double rotation) {
+  Offset? _projectPlace(
+    _BiblicalPlace place,
+    Size size,
+    double rotation,
+    double zoom,
+  ) {
     final (longitude, latitude) = _coordinatesForPlace(place);
     final latitudeRadians = latitude * math.pi / 180;
     final longitudeRadians = (longitude - rotation) * math.pi / 180;
     final depth = math.cos(latitudeRadians) * math.cos(longitudeRadians);
     if (depth < -.035) return null;
-    final radius = math.min(size.width, size.height) * .405;
+    final radius = math.min(size.width, size.height) * .405 * zoom;
     return Offset(
       size.width / 2 + radius * math.cos(latitudeRadians) * math.sin(longitudeRadians),
       size.height / 2 - radius * math.sin(latitudeRadians),
@@ -1593,9 +1664,10 @@ class _BiblicalPlace {
 }
 
 class _GlobePainter extends CustomPainter {
-  const _GlobePainter({required this.rotation});
+  const _GlobePainter({required this.rotation, required this.zoom});
 
   final double rotation;
+  final double zoom;
 
   static const _continents = <List<(double, double)>>[
     [
@@ -1625,7 +1697,7 @@ class _GlobePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final radius = math.min(size.width, size.height) * .43;
+    final radius = math.min(size.width, size.height) * .43 * zoom;
     final center = Offset(size.width / 2, size.height / 2);
     canvas.drawCircle(
       center.translate(0, radius * .08),
@@ -1770,7 +1842,7 @@ class _GlobePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _GlobePainter oldDelegate) =>
-      oldDelegate.rotation != rotation;
+      oldDelegate.rotation != rotation || oldDelegate.zoom != zoom;
 }
 
 enum _Scene { city, hills, lake, walls, river }
