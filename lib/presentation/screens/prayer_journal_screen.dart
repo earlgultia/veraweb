@@ -80,7 +80,16 @@ class _PrayerJournalScreenState extends State<PrayerJournalScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Prayer Journal'),
+      title: Row(
+        children: [
+          const Hero(
+            tag: 'floating-dock-prayer',
+            child: Icon(Icons.volunteer_activism_rounded),
+          ),
+          const SizedBox(width: 10),
+          const Text('Prayer Journal'),
+        ],
+      ),
       actions: [
         IconButton(
           tooltip: 'Write a prayer',

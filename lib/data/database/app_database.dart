@@ -369,6 +369,15 @@ class AppDatabase {
       'CREATE INDEX IF NOT EXISTS gratitude_entries_by_date ON gratitude_entries(gratitude_date DESC, created_at DESC)',
     );
     await db.execute(
+      'CREATE TABLE IF NOT EXISTS sam_sam_conversations(id TEXT PRIMARY KEY, title TEXT NOT NULL, messages_json TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS sam_sam_conversations_recent ON sam_sam_conversations(updated_at DESC)',
+    );
+    await db.execute(
+      'CREATE TABLE IF NOT EXISTS sam_sam_diary_notes(id INTEGER PRIMARY KEY AUTOINCREMENT, content TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)',
+    );
+    await db.execute(
       'CREATE TABLE IF NOT EXISTS focus_sessions(id INTEGER PRIMARY KEY AUTOINCREMENT, verse_id INTEGER NOT NULL REFERENCES verses(id), read_completed INTEGER NOT NULL DEFAULT 0, reflection_completed INTEGER NOT NULL DEFAULT 0, respond_completed INTEGER NOT NULL DEFAULT 0, prayer_completed INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, completed_at TEXT)',
     );
     await db.execute(

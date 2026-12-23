@@ -26,6 +26,8 @@ class ReadingSettings {
     this.serif = true,
     this.showVerseNumbers = true,
     this.readingWidth = 'normal',
+    this.readingMode = 'scroll',
+    this.pageTurnSpeed = 650,
     this.boldVerseNumbers = true,
     this.onboarded = false,
     this.fullScreen = false,
@@ -46,6 +48,7 @@ class ReadingSettings {
   });
   final VeralumeTheme theme;
   final double fontSize, lineHeight;
+  final int pageTurnSpeed;
   final bool serif,
       showVerseNumbers,
       boldVerseNumbers,
@@ -61,7 +64,7 @@ class ReadingSettings {
   final bool openingAnimationEnabled, openingAnimationSeen;
   final String openingAnimationMode;
   final double samSamScale;
-  final String readingWidth, quietTone, quietControls;
+  final String readingWidth, readingMode, quietTone, quietControls;
   final int defaultVersionId;
   ReadingSettings copyWith({
     VeralumeTheme? theme,
@@ -71,6 +74,8 @@ class ReadingSettings {
     bool? showVerseNumbers,
     bool? boldVerseNumbers,
     String? readingWidth,
+    String? readingMode,
+    int? pageTurnSpeed,
     bool? onboarded,
     bool? fullScreen,
     bool? quietReading,
@@ -95,6 +100,8 @@ class ReadingSettings {
     showVerseNumbers: showVerseNumbers ?? this.showVerseNumbers,
     boldVerseNumbers: boldVerseNumbers ?? this.boldVerseNumbers,
     readingWidth: readingWidth ?? this.readingWidth,
+    readingMode: readingMode ?? this.readingMode,
+    pageTurnSpeed: pageTurnSpeed ?? this.pageTurnSpeed,
     onboarded: onboarded ?? this.onboarded,
     fullScreen: fullScreen ?? this.fullScreen,
     quietReading: quietReading ?? this.quietReading,
@@ -170,6 +177,8 @@ class SettingsController extends StateNotifier<ReadingSettings> {
       showVerseNumbers: p.getBool('verseNumbers') ?? true,
       boldVerseNumbers: p.getBool('boldVerseNumbers') ?? true,
       readingWidth: p.getString('readingWidth') ?? 'normal',
+      readingMode: p.getString('readingMode') == 'pages' ? 'pages' : 'scroll',
+      pageTurnSpeed: (p.getInt('pageTurnSpeed') ?? 650).clamp(250, 1400),
       onboarded: p.getBool('onboarded') ?? false,
       fullScreen: p.getBool('fullScreen') ?? false,
       quietReading: p.getBool('quietReading') ?? false,
@@ -200,6 +209,8 @@ class SettingsController extends StateNotifier<ReadingSettings> {
       p.setBool('verseNumbers', value.showVerseNumbers),
       p.setBool('boldVerseNumbers', value.boldVerseNumbers),
       p.setString('readingWidth', value.readingWidth),
+      p.setString('readingMode', value.readingMode),
+      p.setInt('pageTurnSpeed', value.pageTurnSpeed),
       p.setBool('onboarded', value.onboarded),
       p.setBool('fullScreen', value.fullScreen),
       p.setBool('quietReading', value.quietReading),

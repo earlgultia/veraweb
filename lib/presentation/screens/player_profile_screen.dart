@@ -23,6 +23,10 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
   final _last = TextEditingController();
   final _age = TextEditingController();
   final _church = TextEditingController();
+  final _displayName = TextEditingController();
+  final _favoriteScripture = TextEditingController();
+  final _personalMotto = TextEditingController();
+  final _readingPreferences = TextEditingController();
   int _xp = 0, _academy = 0, _games = 0;
   String? _photoPath;
   bool _loading = true;
@@ -49,6 +53,10 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
     _last.text = p.getString('playerLastName') ?? '';
     _age.text = p.getString('playerAge') ?? '';
     _church.text = p.getString('playerChurch') ?? '';
+    _displayName.text = p.getString('playerDisplayName') ?? '';
+    _favoriteScripture.text = p.getString('playerFavoriteScripture') ?? '';
+    _personalMotto.text = p.getString('playerPersonalMotto') ?? '';
+    _readingPreferences.text = p.getString('playerReadingPreferences') ?? '';
     _photoPath = p.getString('playerPhotoPath');
     try {
       final db = await AppDatabase.instance.database;
@@ -110,11 +118,17 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
       p.setString('playerLastName', _last.text.trim()),
       p.setString('playerAge', _age.text.trim()),
       p.setString('playerChurch', _church.text.trim()),
+      p.setString('playerDisplayName', _displayName.text.trim()),
+      p.setString('playerFavoriteScripture', _favoriteScripture.text.trim()),
+      p.setString('playerPersonalMotto', _personalMotto.text.trim()),
+      p.setString('playerReadingPreferences', _readingPreferences.text.trim()),
     ]);
-    if (mounted)
+    if (mounted) {
+      setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Profile saved on this device.')),
       );
+    }
   }
 
   @override
@@ -123,6 +137,10 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
     _last.dispose();
     _age.dispose();
     _church.dispose();
+    _displayName.dispose();
+    _favoriteScripture.dispose();
+    _personalMotto.dispose();
+    _readingPreferences.dispose();
     super.dispose();
   }
 
@@ -131,6 +149,12 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
     final rankIndex = _ranks.lastIndexWhere((r) => _xp >= r.$3).clamp(0, 4);
     final rank = _ranks[rankIndex];
     final next = rankIndex == 4 ? 5000 : _ranks[rankIndex + 1].$3;
+    final fullName = '${_first.text} ${_last.text}'.trim();
+    final profileName = _displayName.text.trim().isNotEmpty
+        ? _displayName.text.trim()
+        : fullName.isNotEmpty
+        ? fullName
+        : 'Your Scripture journey';
     return Scaffold(
       appBar: AppBar(title: const Text('My Profile')),
       body: _loading
@@ -171,9 +195,7 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        '${_first.text} ${_last.text}'.trim().isEmpty
-                            ? 'Your Scripture journey'
-                            : '${_first.text} ${_last.text}'.trim(),
+                        profileName,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -320,6 +342,82 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
                             ),
                           ),
                           textCapitalization: TextCapitalization.words,
+                        ),
+                        const SizedBox(height: 22),
+                        Text(
+                          'FAITH PROFILE',
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: AppTheme.gold,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.2,
+                              ),
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          controller: _displayName,
+                          decoration: const InputDecoration(
+                            labelText: 'Display name',
+                            prefixIcon: Icon(Icons.account_circle_outlined),
+                            hintText: 'How you would like to be known',
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(16),
+                              ),
+                            ),
+                          ),
+                          textCapitalization: TextCapitalization.words,
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _favoriteScripture,
+                          decoration: const InputDecoration(
+                            labelText: 'Favorite Scripture',
+                            prefixIcon: Icon(Icons.menu_book_outlined),
+                            hintText: 'For example, Psalm 23:1',
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(16),
+                              ),
+                            ),
+                          ),
+                          textCapitalization: TextCapitalization.sentences,
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _personalMotto,
+                          decoration: const InputDecoration(
+                            labelText: 'Personal motto',
+                            prefixIcon: Icon(Icons.format_quote_rounded),
+                            hintText: 'A phrase that guides you',
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(16),
+                              ),
+                            ),
+                          ),
+                          textCapitalization: TextCapitalization.sentences,
+                          maxLines: 2,
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _readingPreferences,
+                          decoration: const InputDecoration(
+                            labelText: 'Reading preferences',
+                            prefixIcon: Icon(Icons.tune_rounded),
+                            hintText: 'Translation, time, or reading routine',
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(16),
+                              ),
+                            ),
+                          ),
+                          textCapitalization: TextCapitalization.sentences,
+                          maxLines: 2,
                         ),
                         const SizedBox(height: 16),
                         SizedBox(

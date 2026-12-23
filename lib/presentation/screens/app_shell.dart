@@ -46,6 +46,8 @@ import 'gratitude_jar_screen.dart';
 import 'privacy_policy_screen.dart';
 import 'games_hub_screen.dart';
 import 'player_profile_screen.dart';
+import 'sam_sam_diary_screen.dart';
+import '../../data/repositories/sam_sam_diary_repository.dart';
 
 bool get _isAndroidPlatform =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -56,6 +58,14 @@ const _navigationSurfaceHeight = 72.0;
 const _navigationItemsBottomPadding = 10.0;
 const _samSamFooterClearance = 10.0;
 const _pwaFooterBottomGap = 12.0;
+const _floatingActionDockHeight = 64.0;
+const _dockActionItems = <(String, IconData, String)>[
+  ('bible', Icons.auto_stories_rounded, 'Bible'),
+  ('search', Icons.search_rounded, 'Search'),
+  ('notes', Icons.edit_note_rounded, 'Notes'),
+  ('prayer', Icons.volunteer_activism_rounded, 'Prayer'),
+  ('sam_sam', Icons.psychology_alt_rounded, 'Sam-Sam'),
+];
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -491,21 +501,200 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell>
     with WidgetsBindingObserver {
   int index = 0;
+  int? _transitionSourceIndex;
+  Timer? _sectionTransitionTimer;
   bool _notificationPermissionRequested = false;
   final List<Widget?> _tabCache = List<Widget?>.filled(8, null);
+  List<String> _dockActions = _dockActionItems.map((item) => item.$1).toList();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _loadDockActions();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _syncDailyWordReminders(ref.read(settingsProvider));
       _syncDailyVerseWidget(ref.read(settingsProvider));
     });
   }
 
+  Future<void> _loadDockActions() async {
+    final preferences = await SharedPreferences.getInstance();
+    final saved = preferences.getStringList('floatingActionDockItems');
+    if (!mounted || saved == null) return;
+    final valid = saved
+        .where((id) => _dockActionItems.any((item) => item.$1 == id))
+        .toSet()
+        .toList();
+    if (valid.isNotEmpty) setState(() => _dockActions = valid);
+  }
+
+  void _navigateToSection(int destination) {
+    if (destination == index) return;
+    _sectionTransitionTimer?.cancel();
+    setState(() {
+      _transitionSourceIndex = index;
+      index = destination;
+    });
+    _sectionTransitionTimer = Timer(const Duration(milliseconds: 430), () {
+      if (mounted) setState(() => _transitionSourceIndex = null);
+    });
+  }
+
+  List<int> _sectionPaintOrder(int count) {
+    final order = <int>[
+      for (var i = 0; i < count; i++)
+        if (i != index && i != _transitionSourceIndex) i,
+    ];
+    if (_transitionSourceIndex != null && _transitionSourceIndex != index) {
+      order.add(index);
+      order.add(_transitionSourceIndex!);
+    } else {
+      order.add(index);
+    }
+    return order;
+  }
+
+  Offset _sectionOffset(int screenIndex) {
+    if (screenIndex == index) return Offset.zero;
+    if (screenIndex == _transitionSourceIndex) {
+      return Offset(index > screenIndex ? -.055 : .055, 0);
+    }
+    return Offset(screenIndex < index ? -.055 : .055, 0);
+  }
+
+  Future<void> _saveDockActions(List<String> actions) async {
+    if (actions.isEmpty) return;
+    setState(() => _dockActions = List.of(actions));
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setStringList('floatingActionDockItems', actions);
+  }
+
+  Future<void> _customizeDock() async {
+    final order = <String>[
+      ..._dockActions,
+      for (final item in _dockActionItems)
+        if (!_dockActions.contains(item.$1)) item.$1,
+    ];
+    final selected = _dockActions.toSet();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, updateSheet) => SafeArea(
+          child: SizedBox(
+            height: MediaQuery.sizeOf(sheetContext).height * .62,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 8, 22, 4),
+                  child: Text(
+                    'Customize your dock',
+                    style: Theme.of(sheetContext).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(22, 0, 22, 10),
+                  child: Text('Choose actions and drag to arrange them.'),
+                ),
+                Expanded(
+                  child: ReorderableListView(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    onReorder: (oldIndex, newIndex) {
+                      updateSheet(() {
+                        if (newIndex > oldIndex) newIndex--;
+                        final id = order.removeAt(oldIndex);
+                        order.insert(newIndex, id);
+                      });
+                    },
+                    children: [
+                      for (final id in order)
+                        Builder(
+                          key: ValueKey(id),
+                          builder: (context) {
+                            final item = _dockActionItems.firstWhere(
+                              (action) => action.$1 == id,
+                            );
+                            return ListTile(
+                              leading: Icon(item.$2),
+                              title: Text(item.$3),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Checkbox(
+                                    value: selected.contains(id),
+                                    onChanged: selected.contains(id) &&
+                                            selected.length == 1
+                                        ? null
+                                        : (value) => updateSheet(() {
+                                            if (value == true) {
+                                              selected.add(id);
+                                            } else {
+                                              selected.remove(id);
+                                            }
+                                          }),
+                                  ),
+                                  const Icon(Icons.drag_handle_rounded),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: FilledButton(
+                    onPressed: () {
+                      _saveDockActions(
+                        order.where(selected.contains).toList(),
+                      );
+                      Navigator.pop(sheetContext);
+                    },
+                    child: const Text('Save dock'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openDockAction(String action) {
+    switch (action) {
+      case 'bible':
+        _navigateToSection(1);
+        break;
+      case 'search':
+        _navigateToSection(3);
+        break;
+      case 'notes':
+        Navigator.of(context).push(
+          _cinematicRoute<void>(const NotesScreen()),
+        );
+        break;
+      case 'prayer':
+        Navigator.of(context).push(
+          _cinematicRoute<void>(const PrayerJournalScreen()),
+        );
+        break;
+      case 'sam_sam':
+        Navigator.of(context).push(
+          _cinematicRoute<void>(const SamSamScreen(offlineOnly: true)),
+        );
+        break;
+    }
+  }
+
   @override
   void dispose() {
+    _sectionTransitionTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -664,7 +853,7 @@ class _AppShellState extends ConsumerState<AppShell>
     const primaryTabs = [0, 1, 3, 4, 7, 5];
     final screenBuilders = <Widget Function()>[
       () => HomeScreen(
-        onNavigate: (i) => setState(() => index = i),
+        onNavigate: _navigateToSection,
         openPassage: _openJourneyPassage,
         openVerse: _openVerse,
         openQuietVerse: _openQuietVerse,
@@ -672,7 +861,7 @@ class _AppShellState extends ConsumerState<AppShell>
       () => const BibleScreen(),
       () => JourneyScreen(
         openPassage: _openJourneyPassage,
-        openBible: () => setState(() => index = 1),
+        openBible: () => _navigateToSection(1),
       ),
       () => const SearchScreen(),
       () => BookmarksScreen(refreshToken: index),
@@ -722,12 +911,44 @@ class _AppShellState extends ConsumerState<AppShell>
     final navigationItemsBottomPadding = fullScreenNavigation
         ? 0.0
         : _navigationItemsBottomPadding;
+    final dockBottomOffset =
+        navigationBarHeight +
+        (fullScreenNavigation ? navigationBottomMargin : bottomViewPadding) +
+        8;
     return Stack(
       children: [
         Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           extendBody: androidGlassNavigation || fullScreenNavigation,
-          body: IndexedStack(index: index, children: screens),
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              for (final screenIndex in _sectionPaintOrder(screens.length))
+                Positioned.fill(
+                  key: ValueKey('section-stack-$screenIndex'),
+                  child: IgnorePointer(
+                    ignoring: screenIndex != index,
+                    child: ExcludeSemantics(
+                      excluding: screenIndex != index,
+                      child: AnimatedOpacity(
+                        opacity: screenIndex == index ? 1 : 0,
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeInOutCubic,
+                        child: AnimatedSlide(
+                          offset: _sectionOffset(screenIndex),
+                          duration: const Duration(milliseconds: 420),
+                          curve: Curves.easeOutBack,
+                          child: TickerMode(
+                            enabled: screenIndex == index,
+                            child: screens[screenIndex],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
           bottomNavigationBar: fullScreenNavigation
               ? Padding(
                   padding: EdgeInsets.only(bottom: navigationBottomMargin),
@@ -735,7 +956,7 @@ class _AppShellState extends ConsumerState<AppShell>
                     selectedIndex: primaryTabs.contains(index)
                         ? primaryTabs.indexOf(index)
                         : 0,
-                    onSelected: (i) => setState(() => index = primaryTabs[i]),
+                    onSelected: (i) => _navigateToSection(primaryTabs[i]),
                   ),
                 )
               : SafeArea(
@@ -744,10 +965,22 @@ class _AppShellState extends ConsumerState<AppShell>
                     selectedIndex: primaryTabs.contains(index)
                         ? primaryTabs.indexOf(index)
                         : 0,
-                    onSelected: (i) => setState(() => index = primaryTabs[i]),
+                    onSelected: (i) => _navigateToSection(primaryTabs[i]),
                   ),
                 ),
         ),
+        if (_dockActions.isNotEmpty &&
+            MediaQuery.viewInsetsOf(context).bottom == 0)
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: dockBottomOffset,
+            child: _FloatingActionDock(
+              actions: _dockActions,
+              onAction: _openDockAction,
+              onCustomize: _customizeDock,
+            ),
+          ),
         if (samSamSettings.$1 && index != 7)
           Positioned.fill(
             child: SafeArea(
@@ -758,9 +991,13 @@ class _AppShellState extends ConsumerState<AppShell>
                   bottom: samSamAboveNavigation
                       ? navigationBottomMargin +
                             navigationItemsBottomPadding +
-                            _navigationSurfaceHeight -
-                            2
-                      : navigationBarHeight + _samSamFooterClearance,
+                            _navigationSurfaceHeight +
+                            _floatingActionDockHeight +
+                            6
+                      : navigationBarHeight +
+                            _samSamFooterClearance +
+                            _floatingActionDockHeight +
+                            8,
                 ),
                 child: RepaintBoundary(
                   child: SamSamPopOut(
@@ -787,6 +1024,142 @@ class _AppShellState extends ConsumerState<AppShell>
       ],
     );
   }
+}
+
+Route<T> _cinematicRoute<T>(Widget page) => PageRouteBuilder<T>(
+  pageBuilder: (context, animation, secondaryAnimation) => page,
+  transitionDuration: const Duration(milliseconds: 460),
+  reverseTransitionDuration: const Duration(milliseconds: 320),
+  transitionsBuilder: (context, animation, secondaryAnimation, child) {
+    final spring = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutBack,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return FadeTransition(
+      opacity: animation,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, .045),
+          end: Offset.zero,
+        ).animate(spring),
+        child: child,
+      ),
+    );
+  },
+);
+
+class _FloatingActionDock extends StatelessWidget {
+  const _FloatingActionDock({
+    required this.actions,
+    required this.onAction,
+    required this.onCustomize,
+  });
+
+  final List<String> actions;
+  final ValueChanged<String> onAction;
+  final VoidCallback onCustomize;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final radius = BorderRadius.circular(24);
+    return SizedBox(
+      height: _floatingActionDockHeight,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .10),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: palette.surface.withValues(alpha: .82),
+                    border: Border.all(
+                      color: palette.border.withValues(alpha: .58),
+                    ),
+                    borderRadius: radius,
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  for (final id in actions)
+                    Expanded(
+                      child: _DockActionButton(
+                        item: _dockActionItems.firstWhere(
+                          (item) => item.$1 == id,
+                        ),
+                        onPressed: () => onAction(id),
+                      ),
+                    ),
+                  IconButton(
+                    tooltip: 'Customize dock',
+                    onPressed: onCustomize,
+                    icon: const Icon(Icons.more_horiz_rounded),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DockActionButton extends StatelessWidget {
+  const _DockActionButton({required this.item, required this.onPressed});
+
+  final (String, IconData, String) item;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: item.$3,
+    child: InkWell(
+      onTap: onPressed,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Hero(
+              tag: 'floating-dock-${item.$1}',
+              child: Icon(item.$2, size: 21, color: context.palette.primary),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              item.$3,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _RadiantNavigationBar extends StatelessWidget {
@@ -1353,15 +1726,18 @@ class HomeScreen extends ConsumerWidget {
                   ],
                   stops: [0, .32, .68, 1],
                 ).createShader(bounds),
-                child: const Text(
-                  'iOS',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontFamily: 'serif',
-                    fontSize: 20,
-                    fontStyle: FontStyle.italic,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: .3,
+                child: const Padding(
+                  padding: EdgeInsets.only(right: 5),
+                  child: Text(
+                    'iOS',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontFamily: 'serif',
+                      fontSize: 20,
+                      fontStyle: FontStyle.italic,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: .3,
+                    ),
                   ),
                 ),
               ),
@@ -1760,6 +2136,18 @@ class HomeScreen extends ConsumerWidget {
                         () => Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => const GratitudeJarScreen(),
+                          ),
+                        ),
+                        featured: true,
+                      ),
+                      _HomeAction(
+                        constraints.maxWidth,
+                        'Sam-Sam Studio',
+                        'Story Mode, Quiz Master, and your Companion Diary',
+                        Icons.smart_toy_rounded,
+                        () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const SamSamStudioScreen(),
                           ),
                         ),
                         featured: true,
@@ -3344,6 +3732,20 @@ class _BibleStoryScreen extends ConsumerWidget {
                   fontFamily: 'serif',
                 ),
               ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SamSamScreen(
+                    initialQuestion:
+                        'Let’s explore the Bible story “${story.title}” together. '
+                        '${story.summary} Guide me through it interactively: ask me a reflection question, explain the people and events, and connect your answers to its Scripture passages.',
+                  ),
+                ),
+              ),
+              icon: const Icon(Icons.forum_rounded),
+              label: const Text('Explore with Sam-Sam'),
             ),
             if (story.people.isNotEmpty) ...[
               const SizedBox(height: 22),
@@ -5019,12 +5421,16 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   bool _switchingVersion = false;
   Timer? _controlsTimer;
   Timer? _meaningfulReadTimer;
+  String? _chapterDataKey;
+  Future<List<Object?>>? _chapterDataFuture;
   String? _pendingReadingKey;
   DateTime? _readingStartedAt;
   int _pendingVerseCount = 0;
   int _pendingBookId = 0;
   int _pendingChapter = 0;
   double _horizontalDrag = 0;
+  final PageController _pageController = PageController();
+  int _pageIndex = 0;
   bool _pendingCompletion = false;
   final Set<String> _recordedMeaningfulReads = {};
 
@@ -5049,6 +5455,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     _setScreenAwake(false);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _scrollController.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
@@ -5170,6 +5577,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         bookId = targetBookId;
         chapter = targetChapter;
         selected.clear();
+        _resetPagePosition();
       });
     } catch (error) {
       if (mounted) {
@@ -5239,6 +5647,172 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     });
   }
 
+  List<List<BibleVerse>> _paginateVerses(
+    List<BibleVerse> verses,
+    BoxConstraints constraints,
+    ReadingSettings settings,
+  ) {
+    if (verses.isEmpty) return const [];
+    final lineHeight = settings.fontSize * settings.lineHeight;
+    final usableHeight = (constraints.maxHeight - 150).clamp(260.0, 900.0);
+    final charsPerLine =
+        ((constraints.maxWidth - 52) / (settings.fontSize * .54))
+            .clamp(17.0, 70.0);
+    final targetCharacters = (usableHeight / lineHeight * charsPerLine * .72)
+        .clamp(520.0, 1800.0);
+    final pages = <List<BibleVerse>>[];
+    var page = <BibleVerse>[];
+    var used = 0.0;
+    for (final verse in verses) {
+      final cost = verse.text.length + 28.0;
+      if (page.isNotEmpty && used + cost > targetCharacters) {
+        pages.add(page);
+        page = <BibleVerse>[];
+        used = 0;
+      }
+      page.add(verse);
+      used += cost;
+    }
+    if (page.isNotEmpty) pages.add(page);
+    return pages;
+  }
+
+  void _resetPagePosition() {
+    _pageIndex = 0;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _pageController.hasClients) {
+        _pageController.jumpToPage(0);
+      }
+    });
+  }
+
+  Future<void> _turnPage(
+    int direction,
+    int pageCount,
+    BibleRepository repository,
+  ) async {
+    if (pageCount <= 0) return;
+    final current = _pageController.hasClients
+        ? (_pageController.page?.round() ?? _pageIndex)
+        : _pageIndex;
+    final target = current + direction;
+    if (target >= 0 && target < pageCount) {
+      await _pageController.animateToPage(
+        target,
+        duration: Duration(
+          milliseconds: ref.read(settingsProvider).pageTurnSpeed,
+        ),
+        curve: Curves.easeInOutCubic,
+      );
+      return;
+    }
+    if (direction > 0) {
+      final chapterCount = await repository.chapterCount(bookId);
+      if (chapter < chapterCount && mounted) {
+        setState(() {
+          chapter++;
+          selected.clear();
+          _resetPagePosition();
+        });
+      }
+    } else if (chapter > 1 && mounted) {
+      setState(() {
+        chapter--;
+        selected.clear();
+        _resetPagePosition();
+      });
+    }
+  }
+
+  Widget _readerVerseTile(
+    BibleVerse verse,
+    Set<int> connectedVerses,
+    Map<int, String> highlights,
+    ReadingSettings settings,
+    Color? readingInk,
+    bool reduceMotion,
+  ) {
+    final highlight = highlights[verse.id];
+    final hasConnections = connectedVerses.contains(verse.number);
+    final content = Semantics(
+      label: hasConnections
+          ? 'Verse ${verse.number}, has Bible cross references'
+          : 'Verse ${verse.number}',
+      button: true,
+      child: AnimatedContainer(
+        duration: reduceMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 160),
+        margin: const EdgeInsets.only(bottom: 5),
+        decoration: BoxDecoration(
+          color: selected.contains(verse.id)
+              ? AppTheme.gold.withValues(alpha: .18)
+              : highlight == null
+              ? null
+              : _color(highlight).withValues(alpha: .24),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: InkWell(
+          key: ValueKey('verse-${verse.number}'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            setState(() {
+              if (!selected.add(verse.id)) selected.remove(verse.id);
+            });
+          },
+          onLongPress: () => _actions(context, [verse]),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  if (settings.showVerseNumbers)
+                    TextSpan(
+                      text: '${verse.number}  ',
+                      style: TextStyle(
+                        color: hasConnections
+                            ? const Color(0xFF36BFA7)
+                            : AppTheme.gold,
+                        fontWeight: settings.boldVerseNumbers
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  if (settings.showVerseNumbers && hasConnections)
+                    const WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: Padding(
+                        padding: EdgeInsets.only(right: 5),
+                        child: Tooltip(
+                          message: 'Bible cross references available',
+                          child: Icon(
+                            Icons.hub_rounded,
+                            size: 13,
+                            color: Color(0xFF36BFA7),
+                          ),
+                        ),
+                      ),
+                    ),
+                  TextSpan(text: verse.text),
+                ],
+              ),
+              style: TextStyle(
+                fontSize: settings.fontSize,
+                height: settings.lineHeight,
+                fontFamily: settings.serif ? 'serif' : null,
+                color: readingInk,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return verse.number == widget.focusVerse
+        ? KeyedSubtree(key: _focusVerseKey, child: content)
+        : content;
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen<ReadingSettings>(settingsProvider, (previous, next) {
@@ -5255,6 +5829,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     final repo = ref.read(bibleRepositoryProvider),
         settings = ref.watch(settingsProvider);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final chapterDataKey = '$bookId:$chapter:${settings.defaultVersionId}';
+    if (_chapterDataKey != chapterDataKey || _chapterDataFuture == null) {
+      _chapterDataKey = chapterDataKey;
+      _chapterDataFuture = Future.wait<Object?>([
+        repo.chapter(bookId, chapter),
+        repo.highlightsForChapter(bookId, chapter),
+        repo.book(bookId),
+      ]);
+    }
     if (_lastFullScreen != settings.fullScreen) {
       _lastFullScreen = settings.fullScreen;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -5266,11 +5849,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
       });
     }
     return FutureBuilder(
-      future: Future.wait([
-        repo.chapter(bookId, chapter),
-        repo.highlightsForChapter(bookId, chapter),
-        repo.book(bookId),
-      ]),
+      future: _chapterDataFuture,
       builder: (c, s) {
         if (s.hasError) {
           return Scaffold(
@@ -5288,6 +5867,22 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         final verses = s.data![0] as List<BibleVerse>,
             highlights = s.data![1] as Map<int, String>;
         final readerBook = s.data![2] as BibleBook?;
+        final screenSize = MediaQuery.sizeOf(context);
+        final maxReadingWidth = settings.readingWidth == 'compact'
+            ? 480.0
+            : settings.readingWidth == 'wide'
+            ? screenSize.width
+            : 720.0;
+        final pageSlices = _paginateVerses(
+          verses,
+          BoxConstraints(
+            maxWidth: screenSize.width < maxReadingWidth
+                ? screenSize.width
+                : maxReadingWidth,
+            maxHeight: screenSize.height - 220,
+          ),
+          settings,
+        );
         final connectedVerses = <int>{};
         if (readerBook != null) {
           for (final connection in verseConnections) {
@@ -5329,9 +5924,23 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
           );
           if (index >= 0) {
             selected.add(verses[index].id);
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              unawaited(_scrollToFocusedVerse(index, verses.length));
-            });
+            if (settings.readingMode == 'pages') {
+              final pageIndex = pageSlices.indexWhere(
+                (page) => page.any((verse) => verse.id == verses[index].id),
+              );
+              if (pageIndex >= 0) {
+                _pageIndex = pageIndex;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted && _pageController.hasClients) {
+                    _pageController.jumpToPage(pageIndex);
+                  }
+                });
+              }
+            } else {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                unawaited(_scrollToFocusedVerse(index, verses.length));
+              });
+            }
           }
         }
         final readingSurface = settings.quietTone == 'system'
@@ -5415,9 +6024,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
           body: GestureDetector(
             behavior: HitTestBehavior.translucent,
             onTap: () => _toggleControls(settings),
-            onHorizontalDragUpdate: (details) =>
-                _horizontalDrag += details.delta.dx,
-            onHorizontalDragEnd: (_) async {
+            onHorizontalDragUpdate: settings.readingMode == 'scroll'
+                ? (details) => _horizontalDrag += details.delta.dx
+                : null,
+            onHorizontalDragEnd: settings.readingMode == 'scroll'
+                ? (_) async {
               if (_horizontalDrag.abs() < 90 || selected.isNotEmpty) {
                 _horizontalDrag = 0;
                 return;
@@ -5430,120 +6041,148 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                   setState(() {
                     chapter++;
                     selected.clear();
+                    _resetPagePosition();
                   });
                 }
               } else if (chapter > 1 && mounted) {
                 setState(() {
                   chapter--;
                   selected.clear();
+                  _resetPagePosition();
                 });
               }
-            },
-            child: SelectionArea(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: settings.readingWidth == 'compact'
-                        ? 480
-                        : settings.readingWidth == 'wide'
-                        ? double.infinity
-                        : 720,
-                  ),
-                  child: ListView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.fromLTRB(22, 12, 22, 100),
-                    itemCount: verses.length,
-                    itemBuilder: (c, i) {
-                      final v = verses[i], hex = highlights[v.id];
-                      final hasConnections = connectedVerses.contains(v.number);
-                      final verseRow = Semantics(
-                        label: hasConnections
-                            ? 'Verse ${v.number}, has Bible cross references'
-                            : 'Verse ${v.number}',
-                        button: true,
-                        child: AnimatedContainer(
-                          duration: reduceMotion
-                              ? Duration.zero
-                              : const Duration(milliseconds: 160),
-                          margin: const EdgeInsets.only(bottom: 5),
-                          decoration: BoxDecoration(
-                            color: selected.contains(v.id)
-                                ? AppTheme.gold.withValues(alpha: .18)
-                                : hex == null
-                                ? null
-                                : _color(hex).withValues(alpha: .24),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: InkWell(
-                            key: ValueKey('verse-${v.number}'),
-                            borderRadius: BorderRadius.circular(14),
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              setState(() {
-                                if (!selected.add(v.id)) selected.remove(v.id);
-                              });
-                            },
-                            onLongPress: () => _actions(context, [v]),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 8,
+                }
+                : null,
+            child: settings.readingMode == 'pages'
+                ? PageView.builder(
+                    key: ValueKey('reader-page-mode:$bookId:$chapter'),
+                    controller: _pageController,
+                    itemCount: pageSlices.length,
+                    onPageChanged: (value) => setState(() => _pageIndex = value),
+                    itemBuilder: (context, pageNumber) {
+                      final versesOnPage = pageSlices[pageNumber];
+                      return AnimatedBuilder(
+                        animation: _pageController,
+                        builder: (context, child) {
+                          final page = _pageController.hasClients
+                              ? (_pageController.page ?? _pageIndex)
+                              : _pageIndex.toDouble();
+                          final distance = (page - pageNumber).abs().clamp(
+                            0.0,
+                            1.0,
+                          ).toDouble();
+                          return Transform(
+                            alignment: page >= pageNumber
+                                ? Alignment.centerRight
+                                : Alignment.centerLeft,
+                            transform: Matrix4.identity()
+                              ..setEntry(3, 2, .001)
+                              ..rotateY((pageNumber - page) * .045),
+                            child: Container(
+                              margin: const EdgeInsets.fromLTRB(14, 12, 14, 16),
+                              decoration: BoxDecoration(
+                                color: readingSurface,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .outlineVariant
+                                      .withValues(alpha: .5),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(
+                                      alpha: .08 + .12 * distance,
+                                    ),
+                                    blurRadius: 20 + 10 * distance,
+                                    offset: Offset(3 + 7 * distance, 8),
+                                  ),
+                                  BoxShadow(
+                                    color: Colors.white.withValues(
+                                      alpha: .18 * (1 - distance),
+                                    ),
+                                    blurRadius: 8,
+                                    offset: const Offset(-3, -2),
+                                  ),
+                                ],
                               ),
-                              child: Text.rich(
-                                TextSpan(
+                              child: child,
+                            ),
+                          );
+                        },
+                        child: SelectionArea(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(22, 18, 22, 28),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
                                   children: [
-                                    if (settings.showVerseNumbers)
-                                      TextSpan(
-                                        text: '${v.number}  ',
-                                        style: TextStyle(
-                                          color: hasConnections
-                                              ? const Color(0xFF36BFA7)
-                                              : AppTheme.gold,
-                                          fontWeight: settings.boldVerseNumbers
-                                              ? FontWeight.bold
-                                              : FontWeight.normal,
-                                        ),
-                                      ),
-                                    if (settings.showVerseNumbers &&
-                                        hasConnections)
-                                      const WidgetSpan(
-                                        alignment: PlaceholderAlignment.middle,
-                                        child: Padding(
-                                          padding: EdgeInsets.only(right: 5),
-                                          child: Tooltip(
-                                            message:
-                                                'Bible cross references available',
-                                            child: Icon(
-                                              Icons.hub_rounded,
-                                              size: 13,
-                                              color: Color(0xFF36BFA7),
+                                    Expanded(
+                                      child: Text(
+                                        '${verses.firstOrNull?.bookName ?? 'Bible'} $chapter',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium
+                                            ?.copyWith(
+                                              color: AppTheme.gold,
+                                              fontWeight: FontWeight.w800,
                                             ),
-                                          ),
-                                        ),
                                       ),
-                                    TextSpan(text: v.text),
+                                    ),
+                                    Text(
+                                      'PAGE ${pageNumber + 1} / ${pageSlices.length}',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                            fontWeight: FontWeight.w800,
+                                            letterSpacing: .8,
+                                          ),
+                                    ),
                                   ],
                                 ),
-                                style: TextStyle(
-                                  fontSize: settings.fontSize,
-                                  height: settings.lineHeight,
-                                  fontFamily: settings.serif ? 'serif' : null,
-                                  color: readingInk,
-                                ),
-                              ),
+                                const Divider(height: 24),
+                                for (final verse in versesOnPage)
+                                  _readerVerseTile(
+                                    verse,
+                                    connectedVerses,
+                                    highlights,
+                                    settings,
+                                    readingInk,
+                                    reduceMotion,
+                                  ),
+                              ],
                             ),
                           ),
                         ),
                       );
-                      return v.number == widget.focusVerse
-                          ? KeyedSubtree(key: _focusVerseKey, child: verseRow)
-                          : verseRow;
                     },
+                  )
+                : SelectionArea(
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: maxReadingWidth),
+                        child: ListView.builder(
+                          controller: _scrollController,
+                          padding: const EdgeInsets.fromLTRB(22, 12, 22, 100),
+                          itemCount: verses.length,
+                          itemBuilder: (context, index) => _readerVerseTile(
+                            verses[index],
+                            connectedVerses,
+                            highlights,
+                            settings,
+                            readingInk,
+                            reduceMotion,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ),
           ),
           floatingActionButtonLocation:
               FloatingActionButtonLocation.centerFloat,
@@ -5572,30 +6211,50 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                       children: [
                         Expanded(
                           child: OutlinedButton.icon(
-                            onPressed: chapter > 1
-                                ? () => setState(() {
-                                    chapter--;
-                                    selected.clear();
-                                  })
-                                : null,
+                            onPressed: settings.readingMode == 'pages'
+                                ? (_pageIndex > 0 || chapter > 1
+                                      ? () => _turnPage(
+                                          -1,
+                                          pageSlices.length,
+                                          repo,
+                                        )
+                                      : null)
+                                : (chapter > 1
+                                      ? () => setState(() {
+                                          chapter--;
+                                          selected.clear();
+                                          _resetPagePosition();
+                                        })
+                                      : null),
                             icon: const Icon(Icons.chevron_left),
-                            label: const Text('Previous'),
+                            label: Text(
+                              settings.readingMode == 'pages'
+                                  ? 'Previous page'
+                                  : 'Previous chapter',
+                            ),
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: FilledButton.tonalIcon(
-                            onPressed: () async {
-                              final count = await repo.chapterCount(bookId);
-                              if (chapter < count && mounted) {
-                                setState(() {
-                                  chapter++;
-                                  selected.clear();
-                                });
-                              }
-                            },
+                            onPressed: settings.readingMode == 'pages'
+                                ? () => _turnPage(1, pageSlices.length, repo)
+                                : () async {
+                                    final count = await repo.chapterCount(bookId);
+                                    if (chapter < count && mounted) {
+                                      setState(() {
+                                        chapter++;
+                                        selected.clear();
+                                        _resetPagePosition();
+                                      });
+                                    }
+                                  },
                             icon: const Icon(Icons.chevron_right),
-                            label: const Text('Next'),
+                            label: Text(
+                              settings.readingMode == 'pages'
+                                  ? 'Next page'
+                                  : 'Next chapter',
+                            ),
                           ),
                         ),
                       ],
@@ -6208,11 +6867,60 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         builder: (c, ref, _) {
           final s = ref.watch(settingsProvider);
           return SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Reading layout',
+                      style: Theme.of(c).textTheme.titleMedium,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SegmentedButton<String>(
+                    segments: const [
+                      ButtonSegment(
+                        value: 'scroll',
+                        icon: Icon(Icons.view_agenda_outlined),
+                        label: Text('Simple scroll'),
+                      ),
+                      ButtonSegment(
+                        value: 'pages',
+                        icon: Icon(Icons.auto_stories_outlined),
+                        label: Text('Page turn'),
+                      ),
+                    ],
+                    selected: {s.readingMode},
+                    onSelectionChanged: (value) => ref
+                        .read(settingsProvider.notifier)
+                        .update(s.copyWith(readingMode: value.first)),
+                  ),
+                  if (s.readingMode == 'pages') ...[
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Page-turn speed - ${s.pageTurnSpeed} ms',
+                        style: Theme.of(c).textTheme.bodyMedium,
+                      ),
+                    ),
+                    Slider(
+                      value: s.pageTurnSpeed.toDouble(),
+                      min: 250,
+                      max: 1400,
+                      divisions: 23,
+                      label: '${s.pageTurnSpeed} ms',
+                      onChanged: (value) => ref
+                          .read(settingsProvider.notifier)
+                          .update(
+                            s.copyWith(pageTurnSpeed: value.round()),
+                          ),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
                   SwitchListTile(
                     title: const Text('Quiet Reading'),
                     subtitle: const Text(
@@ -6431,9 +7139,141 @@ class _SamSamMessage {
   final List<BibleVerse> verses;
 }
 
+class SamSamStudioScreen extends StatelessWidget {
+  const SamSamStudioScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Sam-Sam Studio')),
+    body: ListView(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 32),
+      children: [
+        GlassCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Explore, play, and reflect with Sam-Sam.',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Stories and quizzes use the Scripture library stored on this device.',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        _SamSamStudioCard(
+          icon: Icons.auto_stories_rounded,
+          title: 'Sam-Sam Story Mode',
+          detail: 'Explore Bible stories through a guided conversation.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const BibleStoriesScreen(),
+            ),
+          ),
+        ),
+        _SamSamStudioCard(
+          icon: Icons.quiz_rounded,
+          title: 'Sam-Sam Quiz Master',
+          detail: 'Play a fresh quiz generated from the offline Bible library.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const BibleQuizScreen()),
+          ),
+        ),
+        _SamSamStudioCard(
+          icon: Icons.forum_rounded,
+          title: 'Companion Diary',
+          detail: 'Revisit conversations and keep private reflection notes.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => SamSamDiaryScreen(
+                openConversation: (id) async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SamSamScreen(conversationId: id),
+                    ),
+                  ),
+                },
+              ),
+            ),
+          ),
+        ),
+        _SamSamStudioCard(
+          icon: Icons.local_florist_rounded,
+          title: 'Gratitude Jar',
+          detail: 'Save gratitude with Scripture and revisit monthly collections.',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const GratitudeJarScreen(),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _SamSamStudioCard extends StatelessWidget {
+  const _SamSamStudioCard({
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title, detail;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: GlassCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppTheme.gold.withValues(alpha: .15),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Icon(icon, color: AppTheme.gold),
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                const SizedBox(height: 3),
+                Text(detail),
+              ],
+            ),
+          ),
+          const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+        ],
+      ),
+    ),
+  );
+}
+
 class SamSamScreen extends ConsumerStatefulWidget {
-  const SamSamScreen({super.key, this.initialQuestion});
+  const SamSamScreen({
+    super.key,
+    this.initialQuestion,
+    this.conversationId,
+    this.offlineOnly = false,
+  });
   final String? initialQuestion;
+  final String? conversationId;
+  final bool offlineOnly;
 
   @override
   ConsumerState<SamSamScreen> createState() => _SamSamScreenState();
@@ -6447,6 +7287,10 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
   final _scrollController = ScrollController();
   late final SamSamAssistant _assistant;
   late final OnlineSamSamService _online;
+  late final SamSamDiaryRepository _diary;
+  String? _conversationId;
+  Future<void> _conversationWrite = Future<void>.value();
+  bool _loadingConversation = false;
   final _messages = <_SamSamMessage>[
     const _SamSamMessage(_welcomeMessage, fromSamSam: true),
   ];
@@ -6470,7 +7314,12 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
       journeyRepository: ref.read(journeyRepositoryProvider),
     );
     _online = OnlineSamSamService();
-    if (widget.initialQuestion != null) {
+    _diary = SamSamDiaryRepository();
+    _conversationId = widget.conversationId;
+    if (widget.conversationId != null) {
+      _loadingConversation = true;
+      _restoreConversation(widget.conversationId!);
+    } else if (widget.initialQuestion != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _controller.text = widget.initialQuestion!;
         _ask();
@@ -6486,9 +7335,59 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
     super.dispose();
   }
 
+  Future<void> _restoreConversation(String id) async {
+    try {
+      final saved = await _diary.conversation(id);
+      if (mounted && saved != null) {
+        setState(() {
+          _messages
+            ..clear()
+            ..add(const _SamSamMessage(_welcomeMessage, fromSamSam: true))
+            ..addAll(
+              saved.messages.map(
+                (message) => _SamSamMessage(
+                  message['content'] ?? '',
+                  fromSamSam: message['role'] == 'assistant',
+                ),
+              ),
+            );
+        });
+        _scrollToEnd();
+      }
+    } catch (error) {
+      debugPrint('Could not load Sam-Sam conversation: $error');
+    } finally {
+      if (mounted) setState(() => _loadingConversation = false);
+    }
+  }
+
+  Future<void> _persistConversation() {
+    final messages = _messages
+        .where((message) => message.text != _welcomeMessage)
+        .map(
+          (message) => {
+            'role': message.fromSamSam ? 'assistant' : 'user',
+            'content': message.text,
+          },
+        )
+        .toList();
+    if (messages.isEmpty) return Future<void>.value();
+    _conversationWrite = _conversationWrite.then((_) async {
+      try {
+        _conversationId = await _diary.saveConversation(
+          id: _conversationId,
+          messages: messages,
+        );
+      } catch (error) {
+        debugPrint('Could not save Sam-Sam conversation: $error');
+      }
+    });
+    return _conversationWrite;
+  }
+
   Future<void> _ask([String? suggested]) async {
     final question = (suggested ?? _controller.text).trim();
-    if (question.isEmpty || _thinking) return;
+    if (question.isEmpty || _thinking || _loadingConversation) return;
     _controller.clear();
     final history = _messages
         .where((message) => message.text != _welcomeMessage)
@@ -6514,12 +7413,13 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
       _messages.add(_SamSamMessage(question, fromSamSam: false));
       _thinking = true;
     });
+    unawaited(_persistConversation());
     _scrollToEnd();
     SamSamReply? reply;
     var usedOnline = false;
     try {
       var onlineAvailable = false;
-      if (_online.configured) {
+      if (!widget.offlineOnly && _online.configured) {
         try {
           onlineAvailable = await _online.hasNetworkConnection();
         } on Object {
@@ -6590,6 +7490,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
           );
           _thinking = false;
         });
+        unawaited(_persistConversation());
         _scrollToEnd();
       }
     }
@@ -6742,10 +7643,13 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
+    await _conversationWrite;
+    if (!mounted) return;
     setState(() {
       _messages
         ..clear()
         ..add(const _SamSamMessage(_welcomeMessage, fromSamSam: true));
+      _conversationId = null;
     });
     _scrollToEnd();
   }
@@ -6765,7 +7669,10 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
     appBar: AppBar(
       title: Row(
         children: [
-          const _SamSamAvatar(size: 40),
+          const Hero(
+            tag: 'floating-dock-sam_sam',
+            child: _SamSamAvatar(size: 40),
+          ),
           const SizedBox(width: 10),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -6782,6 +7689,23 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
         ],
       ),
       actions: [
+        IconButton(
+          tooltip: 'Companion Diary',
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => SamSamDiaryScreen(
+                openConversation: (id) async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SamSamScreen(conversationId: id),
+                    ),
+                  ),
+                },
+              ),
+            ),
+          ),
+          icon: const Icon(Icons.bookmarks_outlined),
+        ),
         IconButton(
           tooltip: 'New conversation',
           onPressed: _thinking ? null : _startNewConversation,
@@ -6838,7 +7762,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
               },
             ),
           ),
-          if (_messages.length == 1)
+          if (_messages.length == 1 && !_loadingConversation)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -6859,6 +7783,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
             child: TextField(
               controller: _controller,
+              enabled: !_loadingConversation,
               minLines: 1,
               maxLines: 4,
               textInputAction: TextInputAction.send,
@@ -7503,6 +8428,17 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   Widget build(BuildContext context) => Scaffold(
     body: PageFrame(
       title: 'Notes',
+      titleWidget: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Hero(
+            tag: 'floating-dock-notes',
+            child: Icon(Icons.edit_note_rounded),
+          ),
+          const SizedBox(width: 10),
+          Text('Notes', style: Theme.of(context).textTheme.titleLarge),
+        ],
+      ),
       bottomPadding: 24,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
