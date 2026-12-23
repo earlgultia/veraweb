@@ -46,8 +46,6 @@ import 'gratitude_jar_screen.dart';
 import 'privacy_policy_screen.dart';
 import 'games_hub_screen.dart';
 import 'player_profile_screen.dart';
-import 'sam_sam_diary_screen.dart';
-import '../../data/repositories/sam_sam_diary_repository.dart';
 
 bool get _isAndroidPlatform =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -493,6 +491,7 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell>
     with WidgetsBindingObserver {
   int index = 0;
+  int _homeRefreshToken = 0;
   int? _transitionSourceIndex;
   Timer? _sectionTransitionTimer;
   bool _notificationPermissionRequested = false;
@@ -514,6 +513,7 @@ class _AppShellState extends ConsumerState<AppShell>
     setState(() {
       _transitionSourceIndex = index;
       index = destination;
+      if (destination == 0) _homeRefreshToken++;
     });
     _sectionTransitionTimer = Timer(const Duration(milliseconds: 430), () {
       if (mounted) setState(() => _transitionSourceIndex = null);
@@ -645,7 +645,7 @@ class _AppShellState extends ConsumerState<AppShell>
         passage.chapter,
         focusVerse: focus,
       );
-      if (mounted) setState(() {});
+      if (mounted) setState(() => _homeRefreshToken++);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -663,7 +663,7 @@ class _AppShellState extends ConsumerState<AppShell>
       verse.chapter,
       focusVerse: verse.number,
     );
-    if (mounted) setState(() {});
+    if (mounted) setState(() => _homeRefreshToken++);
   }
 
   Future<void> _openQuietVerse(BibleVerse verse) async {
@@ -675,7 +675,7 @@ class _AppShellState extends ConsumerState<AppShell>
       focusVerse: verse.number,
       quiet: true,
     );
-    if (mounted) setState(() {});
+    if (mounted) setState(() => _homeRefreshToken++);
   }
 
   @override
@@ -703,6 +703,7 @@ class _AppShellState extends ConsumerState<AppShell>
     const primaryTabs = [0, 1, 3, 4, 7, 5];
     final screenBuilders = <Widget Function()>[
       () => HomeScreen(
+        refreshToken: _homeRefreshToken,
         onNavigate: _navigateToSection,
         openPassage: _openJourneyPassage,
         openVerse: _openVerse,
@@ -738,11 +739,6 @@ class _AppShellState extends ConsumerState<AppShell>
       (screenIndex) => _tabCache[screenIndex] ?? const SizedBox.shrink(),
       growable: false,
     );
-    final samSamSettings = ref.watch(
-      settingsProvider.select(
-        (settings) => (settings.samSamEnabled, settings.samSamScale),
-      ),
-    );
     final androidGlassNavigation =
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final iosNavigation = defaultTargetPlatform == TargetPlatform.iOS;
@@ -756,8 +752,6 @@ class _AppShellState extends ConsumerState<AppShell>
     final navigationBarHeight = fullScreenNavigation
         ? _iosNavigationBarHeight
         : _navigationBarHeight;
-    final samSamAboveNavigation =
-        fullScreenNavigation && samSamSettings.$1 && index != 7;
     final navigationItemsBottomPadding = fullScreenNavigation
         ? 0.0
         : _navigationItemsBottomPadding;
@@ -772,21 +766,26 @@ class _AppShellState extends ConsumerState<AppShell>
               for (final screenIndex in _sectionPaintOrder(screens.length))
                 Positioned.fill(
                   key: ValueKey('section-stack-$screenIndex'),
-                  child: IgnorePointer(
-                    ignoring: screenIndex != index,
-                    child: ExcludeSemantics(
-                      excluding: screenIndex != index,
-                      child: AnimatedOpacity(
-                        opacity: screenIndex == index ? 1 : 0,
-                        duration: const Duration(milliseconds: 260),
-                        curve: Curves.easeInOutCubic,
-                        child: AnimatedSlide(
-                          offset: _sectionOffset(screenIndex),
-                          duration: const Duration(milliseconds: 420),
-                          curve: Curves.easeOutBack,
-                          child: TickerMode(
-                            enabled: screenIndex == index,
-                            child: screens[screenIndex],
+                  child: Offstage(
+                    offstage:
+                        screenIndex != index &&
+                        screenIndex != _transitionSourceIndex,
+                    child: IgnorePointer(
+                      ignoring: screenIndex != index,
+                      child: ExcludeSemantics(
+                        excluding: screenIndex != index,
+                        child: AnimatedOpacity(
+                          opacity: screenIndex == index ? 1 : 0,
+                          duration: const Duration(milliseconds: 260),
+                          curve: Curves.easeInOutCubic,
+                          child: AnimatedSlide(
+                            offset: _sectionOffset(screenIndex),
+                            duration: const Duration(milliseconds: 420),
+                            curve: Curves.easeOutBack,
+                            child: TickerMode(
+                              enabled: screenIndex == index,
+                              child: screens[screenIndex],
+                            ),
                           ),
                         ),
                       ),
@@ -815,44 +814,70 @@ class _AppShellState extends ConsumerState<AppShell>
                   ),
                 ),
         ),
-        if (samSamSettings.$1 && index != 7)
-          Positioned.fill(
-            child: SafeArea(
-              top: true,
-              bottom: !samSamAboveNavigation,
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: samSamAboveNavigation
-                      ? navigationBottomMargin +
-                            navigationItemsBottomPadding +
-                            _navigationSurfaceHeight -
-                            2
-                      : navigationBarHeight +
-                            _samSamFooterClearance,
-                ),
-                child: RepaintBoundary(
-                  child: SamSamPopOut(
-                    initialScale: samSamSettings.$2,
-                    onScaleChanged: (scale) => ref
-                        .read(settingsProvider.notifier)
-                        .update(
-                          ref
-                              .read(settingsProvider)
-                              .copyWith(samSamScale: scale),
-                        ),
-                    onAsk: (question) => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => SamSamScreen(
-                          initialQuestion: question,
-                        ),
-                      ),
-                    ),
-                  ),
+        _SamSamOverlay(
+          index: index,
+          fullScreenNavigation: fullScreenNavigation,
+          navigationBottomMargin: navigationBottomMargin,
+          navigationItemsBottomPadding: navigationItemsBottomPadding,
+          navigationBarHeight: navigationBarHeight,
+        ),
+      ],
+    );
+  }
+}
+
+class _SamSamOverlay extends ConsumerWidget {
+  const _SamSamOverlay({
+    required this.index,
+    required this.fullScreenNavigation,
+    required this.navigationBottomMargin,
+    required this.navigationItemsBottomPadding,
+    required this.navigationBarHeight,
+  });
+
+  final int index;
+  final bool fullScreenNavigation;
+  final double navigationBottomMargin;
+  final double navigationItemsBottomPadding;
+  final double navigationBarHeight;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(
+      settingsProvider.select(
+        (value) => (value.samSamEnabled, value.samSamScale),
+      ),
+    );
+    if (!settings.$1 || index == 7) return const SizedBox.shrink();
+    final aboveNavigation = fullScreenNavigation;
+    return Positioned.fill(
+      child: SafeArea(
+        top: true,
+        bottom: !aboveNavigation,
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: aboveNavigation
+                ? navigationBottomMargin +
+                      navigationItemsBottomPadding +
+                      _navigationSurfaceHeight -
+                      2
+                : navigationBarHeight + _samSamFooterClearance,
+          ),
+          child: RepaintBoundary(
+            child: SamSamPopOut(
+              initialScale: settings.$2,
+              onScaleChanged: (scale) => ref
+                  .read(settingsProvider.notifier)
+                  .update(ref.read(settingsProvider).copyWith(samSamScale: scale)),
+              onAsk: (question) => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => SamSamScreen(initialQuestion: question),
                 ),
               ),
             ),
           ),
-      ],
+        ),
+      ),
     );
   }
 }
@@ -1347,18 +1372,43 @@ class _HomeProfileButtonState extends State<_HomeProfileButton> {
   );
 }
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({
     super.key,
+    this.refreshToken = 0,
     required this.onNavigate,
     required this.openPassage,
     required this.openVerse,
     required this.openQuietVerse,
   });
+  final int refreshToken;
   final ValueChanged<int> onNavigate;
   final OpenJourneyPassage openPassage;
   final Future<void> Function(BibleVerse verse) openVerse;
   final Future<void> Function(BibleVerse verse) openQuietVerse;
+
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  Future<List<Object?>>? _dashboardFuture;
+  int? _dashboardVersion;
+  DateTime? _dashboardDate;
+
+  ValueChanged<int> get onNavigate => widget.onNavigate;
+  OpenJourneyPassage get openPassage => widget.openPassage;
+  Future<void> Function(BibleVerse verse) get openVerse => widget.openVerse;
+  Future<void> Function(BibleVerse verse) get openQuietVerse =>
+      widget.openQuietVerse;
+
+  @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshToken != widget.refreshToken) {
+      _dashboardFuture = null;
+    }
+  }
 
   Future<void> _openLivingWord(
     BuildContext context,
@@ -1393,13 +1443,26 @@ class HomeScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final repo = ref.read(bibleRepositoryProvider);
     final journey = ref.read(journeyRepositoryProvider);
     final versionId = ref.watch(
       settingsProvider.select((value) => value.defaultVersionId),
     );
     final now = DateTime.now();
+    final dateKey = DateTime(now.year, now.month, now.day);
+    if (_dashboardFuture == null ||
+        _dashboardVersion != versionId ||
+        _dashboardDate != dateKey) {
+      _dashboardVersion = versionId;
+      _dashboardDate = dateKey;
+      _dashboardFuture = Future.wait<Object?>([
+        repo.dailyWordVerse(now, versionId: versionId),
+        repo.history(),
+        journey.stats(),
+        repo.lastLight(),
+      ]);
+    }
     final light = journey.dailyLight(now);
     final hour = now.hour;
     final greeting = hour < 12
@@ -1466,12 +1529,7 @@ class HomeScreen extends ConsumerWidget {
       highlightTitle: true,
       actions: [_HomeProfileButton(onNavigate: onNavigate)],
       child: FutureBuilder(
-        future: Future.wait<Object?>([
-          repo.dailyWordVerse(now, versionId: versionId),
-          repo.history(),
-          journey.stats(),
-          repo.lastLight(),
-        ]),
+        future: _dashboardFuture!,
         builder: (context, snapshot) {
           final daily = snapshot.hasData
               ? snapshot.data![0] as BibleVerse
@@ -1789,9 +1847,9 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       _HomeAction(
                         constraints.maxWidth,
-                        'Interactive Biblical Map',
-                        'Explore places from Scripture offline',
-                        Icons.map_rounded,
+                        'Interactive Biblical World',
+                        'Rotate an offline 3D globe to explore places and events from Scripture',
+                        Icons.public_rounded,
                         () => Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => const BiblicalMapScreen(),
@@ -1852,18 +1910,6 @@ class HomeScreen extends ConsumerWidget {
                         () => Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => const GratitudeJarScreen(),
-                          ),
-                        ),
-                        featured: true,
-                      ),
-                      _HomeAction(
-                        constraints.maxWidth,
-                        'Sam-Sam Studio',
-                        'Story Mode, Quiz Master, and your Companion Diary',
-                        Icons.smart_toy_rounded,
-                        () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const SamSamStudioScreen(),
                           ),
                         ),
                         featured: true,
@@ -6862,135 +6908,9 @@ class _SamSamMessage {
   final List<BibleVerse> verses;
 }
 
-class SamSamStudioScreen extends StatelessWidget {
-  const SamSamStudioScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Sam-Sam Studio')),
-    body: ListView(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 32),
-      children: [
-        GlassCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Explore, play, and reflect with Sam-Sam.',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Stories and quizzes use the Scripture library stored on this device.',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        _SamSamStudioCard(
-          icon: Icons.auto_stories_rounded,
-          title: 'Sam-Sam Story Mode',
-          detail: 'Explore Bible stories through a guided conversation.',
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const BibleStoriesScreen(),
-            ),
-          ),
-        ),
-        _SamSamStudioCard(
-          icon: Icons.quiz_rounded,
-          title: 'Sam-Sam Quiz Master',
-          detail: 'Play a fresh quiz generated from the offline Bible library.',
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const BibleQuizScreen()),
-          ),
-        ),
-        _SamSamStudioCard(
-          icon: Icons.forum_rounded,
-          title: 'Companion Diary',
-          detail: 'Revisit conversations and keep private reflection notes.',
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => SamSamDiaryScreen(
-                openConversation: (id) async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => SamSamScreen(conversationId: id),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-        _SamSamStudioCard(
-          icon: Icons.local_florist_rounded,
-          title: 'Gratitude Jar',
-          detail: 'Save gratitude with Scripture and revisit monthly collections.',
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const GratitudeJarScreen(),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _SamSamStudioCard extends StatelessWidget {
-  const _SamSamStudioCard({
-    required this.icon,
-    required this.title,
-    required this.detail,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title, detail;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: GlassCard(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: AppTheme.gold.withValues(alpha: .15),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Icon(icon, color: AppTheme.gold),
-          ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-                const SizedBox(height: 3),
-                Text(detail),
-              ],
-            ),
-          ),
-          const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-        ],
-      ),
-    ),
-  );
-}
-
 class SamSamScreen extends ConsumerStatefulWidget {
-  const SamSamScreen({super.key, this.initialQuestion, this.conversationId});
+  const SamSamScreen({super.key, this.initialQuestion});
   final String? initialQuestion;
-  final String? conversationId;
 
   @override
   ConsumerState<SamSamScreen> createState() => _SamSamScreenState();
@@ -7004,10 +6924,6 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
   final _scrollController = ScrollController();
   late final SamSamAssistant _assistant;
   late final OnlineSamSamService _online;
-  late final SamSamDiaryRepository _diary;
-  String? _conversationId;
-  Future<void> _conversationWrite = Future<void>.value();
-  bool _loadingConversation = false;
   final _messages = <_SamSamMessage>[
     const _SamSamMessage(_welcomeMessage, fromSamSam: true),
   ];
@@ -7031,12 +6947,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
       journeyRepository: ref.read(journeyRepositoryProvider),
     );
     _online = OnlineSamSamService();
-    _diary = SamSamDiaryRepository();
-    _conversationId = widget.conversationId;
-    if (widget.conversationId != null) {
-      _loadingConversation = true;
-      _restoreConversation(widget.conversationId!);
-    } else if (widget.initialQuestion != null) {
+    if (widget.initialQuestion != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _controller.text = widget.initialQuestion!;
         _ask();
@@ -7052,59 +6963,9 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
     super.dispose();
   }
 
-  Future<void> _restoreConversation(String id) async {
-    try {
-      final saved = await _diary.conversation(id);
-      if (mounted && saved != null) {
-        setState(() {
-          _messages
-            ..clear()
-            ..add(const _SamSamMessage(_welcomeMessage, fromSamSam: true))
-            ..addAll(
-              saved.messages.map(
-                (message) => _SamSamMessage(
-                  message['content'] ?? '',
-                  fromSamSam: message['role'] == 'assistant',
-                ),
-              ),
-            );
-        });
-        _scrollToEnd();
-      }
-    } catch (error) {
-      debugPrint('Could not load Sam-Sam conversation: $error');
-    } finally {
-      if (mounted) setState(() => _loadingConversation = false);
-    }
-  }
-
-  Future<void> _persistConversation() {
-    final messages = _messages
-        .where((message) => message.text != _welcomeMessage)
-        .map(
-          (message) => {
-            'role': message.fromSamSam ? 'assistant' : 'user',
-            'content': message.text,
-          },
-        )
-        .toList();
-    if (messages.isEmpty) return Future<void>.value();
-    _conversationWrite = _conversationWrite.then((_) async {
-      try {
-        _conversationId = await _diary.saveConversation(
-          id: _conversationId,
-          messages: messages,
-        );
-      } catch (error) {
-        debugPrint('Could not save Sam-Sam conversation: $error');
-      }
-    });
-    return _conversationWrite;
-  }
-
   Future<void> _ask([String? suggested]) async {
     final question = (suggested ?? _controller.text).trim();
-    if (question.isEmpty || _thinking || _loadingConversation) return;
+    if (question.isEmpty || _thinking) return;
     _controller.clear();
     final history = _messages
         .where((message) => message.text != _welcomeMessage)
@@ -7130,7 +6991,6 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
       _messages.add(_SamSamMessage(question, fromSamSam: false));
       _thinking = true;
     });
-    unawaited(_persistConversation());
     _scrollToEnd();
     SamSamReply? reply;
     var usedOnline = false;
@@ -7207,7 +7067,6 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
           );
           _thinking = false;
         });
-        unawaited(_persistConversation());
         _scrollToEnd();
       }
     }
@@ -7360,13 +7219,10 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    await _conversationWrite;
-    if (!mounted) return;
     setState(() {
       _messages
         ..clear()
         ..add(const _SamSamMessage(_welcomeMessage, fromSamSam: true));
-      _conversationId = null;
     });
     _scrollToEnd();
   }
@@ -7403,23 +7259,6 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
         ],
       ),
       actions: [
-        IconButton(
-          tooltip: 'Companion Diary',
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => SamSamDiaryScreen(
-                openConversation: (id) async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => SamSamScreen(conversationId: id),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-          icon: const Icon(Icons.bookmarks_outlined),
-        ),
         IconButton(
           tooltip: 'New conversation',
           onPressed: _thinking ? null : _startNewConversation,

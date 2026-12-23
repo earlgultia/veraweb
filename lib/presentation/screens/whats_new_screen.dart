@@ -14,9 +14,9 @@ class WhatsNewScreen extends StatelessWidget {
       'Earn Bible Coins by completing Bible Quiz, Who Am I?, and Book Scramble. Track your level, daily game challenge, streak, achievements, and transactions, then unlock new color themes. Your wallet and purchases stay on this device, and Scripture remains free.',
     ),
     (
-      Icons.map_rounded,
-      'Interactive Biblical Map',
-      'Explore an offline illustrated map of important biblical places. Tap Jerusalem, Bethlehem, Nazareth, the Sea of Galilee, and more to see each location’s story, historical context, and related Scripture references.',
+      Icons.public_rounded,
+      'Interactive Biblical World',
+      'Rotate an offline 3D-style globe to explore biblical places and events. Tap Jerusalem, Bethlehem, Nazareth, the Sea of Galilee, and more to read each place’s description and related Scripture references.',
     ),
     (
       Icons.school_rounded,
@@ -147,7 +147,7 @@ class WhatsNewScreen extends StatelessWidget {
                 MaterialPageRoute(builder: (_) => const BiblicalMapScreen()),
               ),
               icon: const Icon(Icons.explore_rounded),
-              label: const Text('Explore the Biblical Map'),
+              label: const Text('Explore the Biblical World'),
             ),
             const SizedBox(height: 8),
             const Text(
