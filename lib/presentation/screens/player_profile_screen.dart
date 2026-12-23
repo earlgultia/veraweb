@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/profile_image_picker.dart';
 import '../../core/utils/profile_photo_provider.dart';
 import '../../data/database/app_database.dart';
+import '../../data/models/journey_models.dart';
+import '../../data/repositories/journey_repository.dart';
+import 'journey_screens.dart';
 
 class PlayerProfileScreen extends StatefulWidget {
   const PlayerProfileScreen({super.key});
@@ -22,6 +26,8 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
   int _xp = 0, _academy = 0, _games = 0;
   String? _photoPath;
   bool _loading = true;
+  bool get _showIosAnalytics =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
   static const _ranks = <(String, IconData, int)>[
     ('Pathfinder', Icons.explore_rounded, 0),
@@ -335,6 +341,29 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
                     context,
                   ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
+                if (_showIosAnalytics) ...[
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.insights_rounded,
+                        color: AppTheme.gold,
+                      ),
+                      title: const Text('Analytics'),
+                      subtitle: const Text(
+                        'Reading streaks, Scripture progress, and milestones',
+                      ),
+                      trailing: const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 16,
+                      ),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const _ProfileAnalyticsLoader(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 Card(
                   child: ListTile(
                     leading: const Icon(
@@ -418,4 +447,49 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
             ),
     );
   }
+}
+
+class _ProfileAnalyticsLoader extends StatefulWidget {
+  const _ProfileAnalyticsLoader();
+
+  @override
+  State<_ProfileAnalyticsLoader> createState() =>
+      _ProfileAnalyticsLoaderState();
+}
+
+class _ProfileAnalyticsLoaderState extends State<_ProfileAnalyticsLoader> {
+  late final Future<(JourneyStats, List<JourneyMilestone>)> _analytics =
+      _loadAnalytics();
+
+  Future<(JourneyStats, List<JourneyMilestone>)> _loadAnalytics() async {
+    final repository = JourneyRepository();
+    final stats = await repository.stats();
+    final milestones = await repository.milestones();
+    return (stats, milestones);
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<
+    (JourneyStats, List<JourneyMilestone>)
+  >(
+    future: _analytics,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return Scaffold(
+          appBar: AppBar(title: const Text('Analytics')),
+          body: const Center(
+            child: Text('Reading analytics could not be loaded.'),
+          ),
+        );
+      }
+      final data = snapshot.data;
+      if (data == null) {
+        return Scaffold(
+          appBar: AppBar(title: const Text('Analytics')),
+          body: const Center(child: CircularProgressIndicator()),
+        );
+      }
+      return JourneyStatisticsScreen(stats: data.$1, milestones: data.$2);
+    },
+  );
 }
