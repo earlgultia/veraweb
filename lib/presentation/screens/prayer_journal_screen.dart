@@ -83,8 +83,8 @@ class _PrayerJournalScreenState extends State<PrayerJournalScreen> {
       title: Row(
         children: [
           const Hero(
-            tag: 'floating-dock-prayer',
-            child: Icon(Icons.volunteer_activism_rounded),
+            tag: 'home-prayer-icon',
+            child: Icon(Icons.self_improvement_rounded),
           ),
           const SizedBox(width: 10),
           const Text('Prayer Journal'),

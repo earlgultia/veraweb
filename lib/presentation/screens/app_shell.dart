@@ -58,14 +58,6 @@ const _navigationSurfaceHeight = 72.0;
 const _navigationItemsBottomPadding = 10.0;
 const _samSamFooterClearance = 10.0;
 const _pwaFooterBottomGap = 12.0;
-const _floatingActionDockHeight = 64.0;
-const _dockActionItems = <(String, IconData, String)>[
-  ('bible', Icons.auto_stories_rounded, 'Bible'),
-  ('search', Icons.search_rounded, 'Search'),
-  ('notes', Icons.edit_note_rounded, 'Notes'),
-  ('prayer', Icons.volunteer_activism_rounded, 'Prayer'),
-  ('sam_sam', Icons.psychology_alt_rounded, 'Sam-Sam'),
-];
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -505,28 +497,15 @@ class _AppShellState extends ConsumerState<AppShell>
   Timer? _sectionTransitionTimer;
   bool _notificationPermissionRequested = false;
   final List<Widget?> _tabCache = List<Widget?>.filled(8, null);
-  List<String> _dockActions = _dockActionItems.map((item) => item.$1).toList();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _loadDockActions();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _syncDailyWordReminders(ref.read(settingsProvider));
       _syncDailyVerseWidget(ref.read(settingsProvider));
     });
-  }
-
-  Future<void> _loadDockActions() async {
-    final preferences = await SharedPreferences.getInstance();
-    final saved = preferences.getStringList('floatingActionDockItems');
-    if (!mounted || saved == null) return;
-    final valid = saved
-        .where((id) => _dockActionItems.any((item) => item.$1 == id))
-        .toSet()
-        .toList();
-    if (valid.isNotEmpty) setState(() => _dockActions = valid);
   }
 
   void _navigateToSection(int destination) {
@@ -561,135 +540,6 @@ class _AppShellState extends ConsumerState<AppShell>
       return Offset(index > screenIndex ? -.055 : .055, 0);
     }
     return Offset(screenIndex < index ? -.055 : .055, 0);
-  }
-
-  Future<void> _saveDockActions(List<String> actions) async {
-    if (actions.isEmpty) return;
-    setState(() => _dockActions = List.of(actions));
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.setStringList('floatingActionDockItems', actions);
-  }
-
-  Future<void> _customizeDock() async {
-    final order = <String>[
-      ..._dockActions,
-      for (final item in _dockActionItems)
-        if (!_dockActions.contains(item.$1)) item.$1,
-    ];
-    final selected = _dockActions.toSet();
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, updateSheet) => SafeArea(
-          child: SizedBox(
-            height: MediaQuery.sizeOf(sheetContext).height * .62,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 8, 22, 4),
-                  child: Text(
-                    'Customize your dock',
-                    style: Theme.of(sheetContext).textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(22, 0, 22, 10),
-                  child: Text('Choose actions and drag to arrange them.'),
-                ),
-                Expanded(
-                  child: ReorderableListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    onReorder: (oldIndex, newIndex) {
-                      updateSheet(() {
-                        if (newIndex > oldIndex) newIndex--;
-                        final id = order.removeAt(oldIndex);
-                        order.insert(newIndex, id);
-                      });
-                    },
-                    children: [
-                      for (final id in order)
-                        Builder(
-                          key: ValueKey(id),
-                          builder: (context) {
-                            final item = _dockActionItems.firstWhere(
-                              (action) => action.$1 == id,
-                            );
-                            return ListTile(
-                              leading: Icon(item.$2),
-                              title: Text(item.$3),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Checkbox(
-                                    value: selected.contains(id),
-                                    onChanged: selected.contains(id) &&
-                                            selected.length == 1
-                                        ? null
-                                        : (value) => updateSheet(() {
-                                            if (value == true) {
-                                              selected.add(id);
-                                            } else {
-                                              selected.remove(id);
-                                            }
-                                          }),
-                                  ),
-                                  const Icon(Icons.drag_handle_rounded),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: FilledButton(
-                    onPressed: () {
-                      _saveDockActions(
-                        order.where(selected.contains).toList(),
-                      );
-                      Navigator.pop(sheetContext);
-                    },
-                    child: const Text('Save dock'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _openDockAction(String action) {
-    switch (action) {
-      case 'bible':
-        _navigateToSection(1);
-        break;
-      case 'search':
-        _navigateToSection(3);
-        break;
-      case 'notes':
-        Navigator.of(context).push(
-          _cinematicRoute<void>(const NotesScreen()),
-        );
-        break;
-      case 'prayer':
-        Navigator.of(context).push(
-          _cinematicRoute<void>(const PrayerJournalScreen()),
-        );
-        break;
-      case 'sam_sam':
-        Navigator.of(context).push(
-          _cinematicRoute<void>(const SamSamScreen(offlineOnly: true)),
-        );
-        break;
-    }
   }
 
   @override
@@ -911,10 +761,6 @@ class _AppShellState extends ConsumerState<AppShell>
     final navigationItemsBottomPadding = fullScreenNavigation
         ? 0.0
         : _navigationItemsBottomPadding;
-    final dockBottomOffset =
-        navigationBarHeight +
-        (fullScreenNavigation ? navigationBottomMargin : bottomViewPadding) +
-        8;
     return Stack(
       children: [
         Scaffold(
@@ -969,18 +815,6 @@ class _AppShellState extends ConsumerState<AppShell>
                   ),
                 ),
         ),
-        if (_dockActions.isNotEmpty &&
-            MediaQuery.viewInsetsOf(context).bottom == 0)
-          Positioned(
-            left: 12,
-            right: 12,
-            bottom: dockBottomOffset,
-            child: _FloatingActionDock(
-              actions: _dockActions,
-              onAction: _openDockAction,
-              onCustomize: _customizeDock,
-            ),
-          ),
         if (samSamSettings.$1 && index != 7)
           Positioned.fill(
             child: SafeArea(
@@ -991,13 +825,10 @@ class _AppShellState extends ConsumerState<AppShell>
                   bottom: samSamAboveNavigation
                       ? navigationBottomMargin +
                             navigationItemsBottomPadding +
-                            _navigationSurfaceHeight +
-                            _floatingActionDockHeight +
-                            6
+                            _navigationSurfaceHeight -
+                            2
                       : navigationBarHeight +
-                            _samSamFooterClearance +
-                            _floatingActionDockHeight +
-                            8,
+                            _samSamFooterClearance,
                 ),
                 child: RepaintBoundary(
                   child: SamSamPopOut(
@@ -1026,7 +857,7 @@ class _AppShellState extends ConsumerState<AppShell>
   }
 }
 
-Route<T> _cinematicRoute<T>(Widget page) => PageRouteBuilder<T>(
+PageRoute<T> _cinematicSectionRoute<T>(Widget page) => PageRouteBuilder<T>(
   pageBuilder: (context, animation, secondaryAnimation) => page,
   transitionDuration: const Duration(milliseconds: 460),
   reverseTransitionDuration: const Duration(milliseconds: 320),
@@ -1048,119 +879,6 @@ Route<T> _cinematicRoute<T>(Widget page) => PageRouteBuilder<T>(
     );
   },
 );
-
-class _FloatingActionDock extends StatelessWidget {
-  const _FloatingActionDock({
-    required this.actions,
-    required this.onAction,
-    required this.onCustomize,
-  });
-
-  final List<String> actions;
-  final ValueChanged<String> onAction;
-  final VoidCallback onCustomize;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final radius = BorderRadius.circular(24);
-    return SizedBox(
-      height: _floatingActionDockHeight,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .10),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                  child: const SizedBox.expand(),
-                ),
-              ),
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: palette.surface.withValues(alpha: .82),
-                    border: Border.all(
-                      color: palette.border.withValues(alpha: .58),
-                    ),
-                    borderRadius: radius,
-                  ),
-                ),
-              ),
-              Row(
-                children: [
-                  for (final id in actions)
-                    Expanded(
-                      child: _DockActionButton(
-                        item: _dockActionItems.firstWhere(
-                          (item) => item.$1 == id,
-                        ),
-                        onPressed: () => onAction(id),
-                      ),
-                    ),
-                  IconButton(
-                    tooltip: 'Customize dock',
-                    onPressed: onCustomize,
-                    icon: const Icon(Icons.more_horiz_rounded),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DockActionButton extends StatelessWidget {
-  const _DockActionButton({required this.item, required this.onPressed});
-
-  final (String, IconData, String) item;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: item.$3,
-    child: InkWell(
-      onTap: onPressed,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Hero(
-              tag: 'floating-dock-${item.$1}',
-              child: Icon(item.$2, size: 21, color: context.palette.primary),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              item.$3,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
 
 class _RadiantNavigationBar extends StatelessWidget {
   const _RadiantNavigationBar({
@@ -2026,10 +1744,9 @@ class HomeScreen extends ConsumerWidget {
                         'Personal reflections',
                         Icons.edit_note_rounded,
                         () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const NotesScreen(),
-                          ),
+                          _cinematicSectionRoute(const NotesScreen()),
                         ),
+                        heroTag: 'home-notes-icon',
                       ),
                       _HomeAction(
                         half,
@@ -2037,10 +1754,9 @@ class HomeScreen extends ConsumerWidget {
                         'Write and revisit prayers',
                         Icons.self_improvement_rounded,
                         () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const PrayerJournalScreen(),
-                          ),
+                          _cinematicSectionRoute(const PrayerJournalScreen()),
                         ),
+                        heroTag: 'home-prayer-icon',
                       ),
                       _HomeAction(
                         half,
@@ -4322,12 +4038,14 @@ class _HomeAction extends StatelessWidget {
     this.icon,
     this.onTap, {
     this.featured = false,
+    this.heroTag,
   });
   final double width;
   final String title, subtitle;
   final IconData icon;
   final VoidCallback onTap;
   final bool featured;
+  final String? heroTag;
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -4382,7 +4100,12 @@ class _HomeAction extends StatelessWidget {
               color: accent.withValues(alpha: .14),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(icon, color: accent, size: 23),
+            child: heroTag == null
+                ? Icon(icon, color: accent, size: 23)
+                : Hero(
+                    tag: heroTag!,
+                    child: Icon(icon, color: accent, size: 23),
+                  ),
           ),
           const Spacer(),
           Icon(
@@ -7265,15 +6988,9 @@ class _SamSamStudioCard extends StatelessWidget {
 }
 
 class SamSamScreen extends ConsumerStatefulWidget {
-  const SamSamScreen({
-    super.key,
-    this.initialQuestion,
-    this.conversationId,
-    this.offlineOnly = false,
-  });
+  const SamSamScreen({super.key, this.initialQuestion, this.conversationId});
   final String? initialQuestion;
   final String? conversationId;
-  final bool offlineOnly;
 
   @override
   ConsumerState<SamSamScreen> createState() => _SamSamScreenState();
@@ -7419,7 +7136,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
     var usedOnline = false;
     try {
       var onlineAvailable = false;
-      if (!widget.offlineOnly && _online.configured) {
+      if (_online.configured) {
         try {
           onlineAvailable = await _online.hasNetworkConnection();
         } on Object {
@@ -7669,10 +7386,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
     appBar: AppBar(
       title: Row(
         children: [
-          const Hero(
-            tag: 'floating-dock-sam_sam',
-            child: _SamSamAvatar(size: 40),
-          ),
+          const _SamSamAvatar(size: 40),
           const SizedBox(width: 10),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -8432,7 +8146,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Hero(
-            tag: 'floating-dock-notes',
+            tag: 'home-notes-icon',
             child: Icon(Icons.edit_note_rounded),
           ),
           const SizedBox(width: 10),
