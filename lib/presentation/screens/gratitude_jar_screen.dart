@@ -30,7 +30,10 @@ class _GratitudeJarScreenState extends State<GratitudeJarScreen> {
       context: context,
       builder: (_) => _GratitudeEntryDialog(repository: _repository),
     );
-    if (saved == true && mounted) _refresh();
+    if (saved == true && mounted) {
+      await _playSaveAnimation();
+      if (mounted) _refresh();
+    }
   }
 
   Future<void> _editEntry(GratitudeEntry entry) async {
@@ -41,8 +44,20 @@ class _GratitudeJarScreenState extends State<GratitudeJarScreen> {
         entry: entry,
       ),
     );
-    if (saved == true && mounted) _refresh();
+    if (saved == true && mounted) {
+      await _playSaveAnimation();
+      if (mounted) _refresh();
+    }
   }
+
+  Future<void> _playSaveAnimation() => showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    barrierLabel: 'Saving gratitude',
+    barrierColor: Colors.black.withValues(alpha: .12),
+    transitionDuration: Duration.zero,
+    pageBuilder: (context, _, _) => const _GratitudeSaveAnimation(),
+  );
 
   Future<void> _deleteEntry(GratitudeEntry entry) async {
     final confirmed = await showDialog<bool>(
@@ -436,3 +451,267 @@ const _monthNames = [
   'November',
   'December',
 ];
+
+class _GratitudeSaveAnimation extends StatefulWidget {
+  const _GratitudeSaveAnimation();
+
+  @override
+  State<_GratitudeSaveAnimation> createState() =>
+      _GratitudeSaveAnimationState();
+}
+
+class _GratitudeSaveAnimationState extends State<_GratitudeSaveAnimation>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+  )..forward();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed && mounted) {
+        Navigator.of(context).pop();
+      }
+    });
+  }
+
+  double _value(double begin, double end, Curve curve) {
+    final progress = ((_controller.value - begin) / (end - begin))
+        .clamp(0.0, 1.0);
+    return curve.transform(progress);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Material(
+    type: MaterialType.transparency,
+    child: SafeArea(
+      child: LayoutBuilder(
+        builder: (context, constraints) => AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            final progress = _controller.value;
+            final jarPop = _value(0, .34, Curves.easeOutBack);
+            final lidOpening = _value(.24, .43, Curves.easeOutBack);
+            final lidClosing = _value(.72, .90, Curves.easeInCubic);
+            final lidAngle = -.82 * (lidOpening - lidClosing);
+            final fold = _value(.02, .25, Curves.easeInOutCubic);
+            final flight = _value(.40, .80, Curves.easeInCubic);
+            final fade = 1 - _value(.72, .84, Curves.easeInCubic);
+            final centerX = constraints.maxWidth / 2;
+            final jarTop = constraints.maxHeight * .53;
+            final paperStart = constraints.maxHeight * .34;
+            final paperTop = paperStart +
+                (jarTop + 30 - paperStart) * flight;
+            final jarScale = .62 + .38 * jarPop;
+            final paperScale = 1 - .64 * flight;
+
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: Opacity(
+                    opacity: .5 * (1 - progress),
+                    child: const ColoredBox(color: Colors.black12),
+                  ),
+                ),
+                Positioned(
+                  left: centerX - 66,
+                  top: jarTop,
+                  width: 132,
+                  height: 148,
+                  child: Transform.scale(
+                    scale: jarScale,
+                    alignment: Alignment.bottomCenter,
+                    child: _AnimatedGratitudeJar(lidAngle: lidAngle),
+                  ),
+                ),
+                Positioned(
+                  left: centerX - 35,
+                  top: paperTop,
+                  width: 70,
+                  height: 88,
+                  child: Opacity(
+                    opacity: fade,
+                    child: Transform.rotate(
+                      angle: -.12 * (1 - flight),
+                      child: Transform.scale(
+                        scale: paperScale,
+                        alignment: Alignment.topCenter,
+                        child: Transform(
+                          alignment: Alignment.center,
+                          transform: Matrix4.diagonal3Values(
+                            1 - .48 * fold,
+                            1 - .30 * fold,
+                            1,
+                          ),
+                          child: const _FoldedGratitudePaper(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: constraints.maxHeight * .76,
+                  child: Opacity(
+                    opacity: (1 - _value(.78, 1, Curves.easeInCubic)) * .8,
+                    child: Text(
+                      'Tucking your gratitude away',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    ),
+  );
+}
+
+class _FoldedGratitudePaper extends StatelessWidget {
+  const _FoldedGratitudePaper();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: const Color(0xFFFFFDF5),
+      borderRadius: BorderRadius.circular(5),
+      border: Border.all(color: const Color(0xFFD7CDAF)),
+      boxShadow: const [
+        BoxShadow(color: Colors.black26, blurRadius: 12, offset: Offset(0, 5)),
+      ],
+    ),
+    child: CustomPaint(
+      painter: _PaperFoldPainter(),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.favorite_rounded,
+              size: 18,
+              color: AppTheme.gold.withValues(alpha: .9),
+            ),
+            const SizedBox(height: 5),
+            Container(height: 2, color: const Color(0xFFD8D0BC)),
+            const SizedBox(height: 5),
+            Container(height: 2, width: 32, color: const Color(0xFFD8D0BC)),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _PaperFoldPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final fold = Path()
+      ..moveTo(size.width - 18, 0)
+      ..lineTo(size.width, 18)
+      ..lineTo(size.width - 18, 18)
+      ..close();
+    canvas.drawPath(fold, Paint()..color = const Color(0xFFEAE4D5));
+  }
+
+  @override
+  bool shouldRepaint(covariant _PaperFoldPainter oldDelegate) => false;
+}
+
+class _AnimatedGratitudeJar extends StatelessWidget {
+  const _AnimatedGratitudeJar({required this.lidAngle});
+
+  final double lidAngle;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.topCenter,
+    clipBehavior: Clip.none,
+    children: [
+      Positioned(
+        top: 31,
+        child: Container(
+          width: 126,
+          height: 111,
+          decoration: BoxDecoration(
+            color: const Color(0xFF8A5CB5).withValues(alpha: .25),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.white.withValues(alpha: .58),
+                const Color(0xFFD8C5F0).withValues(alpha: .52),
+                const Color(0xFF8A5CB5).withValues(alpha: .68),
+              ],
+            ),
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(25),
+              bottom: Radius.circular(34),
+            ),
+            border: Border.all(color: Colors.white70, width: 2),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black26,
+                blurRadius: 18,
+                offset: Offset(0, 9),
+              ),
+            ],
+          ),
+          child: const Center(
+            child: Icon(
+              Icons.favorite_rounded,
+              color: Color(0xFF7251B5),
+              size: 40,
+            ),
+          ),
+        ),
+      ),
+      Positioned(
+        top: 23,
+        child: Container(
+          width: 92,
+          height: 16,
+          decoration: BoxDecoration(
+            color: const Color(0xFF51406D),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xFFE8DBF7), width: 2),
+          ),
+        ),
+      ),
+      Positioned(
+        top: 16,
+        child: Transform.rotate(
+          angle: lidAngle,
+          alignment: Alignment.centerLeft,
+          child: Container(
+            width: 106,
+            height: 14,
+            decoration: BoxDecoration(
+              color: AppTheme.gold,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.white70, width: 1.5),
+              boxShadow: const [
+                BoxShadow(color: Colors.black26, blurRadius: 7, offset: Offset(0, 3)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}

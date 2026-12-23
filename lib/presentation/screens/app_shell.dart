@@ -1158,12 +1158,14 @@ class PageFrame extends StatelessWidget {
     required this.title,
     required this.child,
     this.actions = const [],
+    this.titleWidget,
     this.highlightTitle = false,
     this.bottomPadding = 100,
   });
   final String title;
   final Widget child;
   final List<Widget> actions;
+  final Widget? titleWidget;
   final bool highlightTitle;
   final double bottomPadding;
   @override
@@ -1175,18 +1177,19 @@ class PageFrame extends StatelessWidget {
           pinned: false,
           floating: false,
           snap: false,
-          title: Text(
-            title,
-            style: highlightTitle
-                ? const TextStyle(
-                    color: AppTheme.gold,
-                    fontFamily: 'serif',
-                    fontSize: 30,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 5.2,
-                  )
-                : null,
-          ),
+          title: titleWidget ??
+              Text(
+                title,
+                style: highlightTitle
+                    ? const TextStyle(
+                        color: AppTheme.gold,
+                        fontFamily: 'serif',
+                        fontSize: 30,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 5.2,
+                      )
+                    : null,
+              ),
           actions: actions,
           backgroundColor: Colors.transparent,
         ),
@@ -1317,7 +1320,51 @@ class HomeScreen extends ConsumerWidget {
         ? Icons.nightlight_round
         : Icons.light_mode_rounded;
     return PageFrame(
-      title: 'VERALUME',
+      title: 'VERALUME iOS',
+      titleWidget: Semantics(
+        label: 'VERALUME iOS',
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'VERALUME',
+              style: TextStyle(
+                color: AppTheme.gold,
+                fontFamily: 'serif',
+                fontSize: 30,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 5.2,
+              ),
+            ),
+            const SizedBox(width: 7),
+            ShaderMask(
+              blendMode: BlendMode.srcIn,
+              shaderCallback: (bounds) => const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xFF6E747C),
+                  Color(0xFFE5E8EC),
+                  Color(0xFF8A9199),
+                  Color(0xFFC8CDD2),
+                ],
+                stops: [0, .32, .68, 1],
+              ).createShader(bounds),
+              child: const Text(
+                'iOS',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontFamily: 'serif',
+                  fontSize: 20,
+                  fontStyle: FontStyle.italic,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: .3,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
       highlightTitle: true,
       actions: [_HomeProfileButton(onNavigate: onNavigate)],
       child: FutureBuilder(
