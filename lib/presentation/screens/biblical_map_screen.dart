@@ -1116,7 +1116,6 @@ class _BiblicalMapScreenState extends State<BiblicalMapScreen> {
                     ),
                 ),
               ),
-            ),
             const SizedBox(height: 6),
             Text(
               'Interactive offline globe · locations are approximate',
