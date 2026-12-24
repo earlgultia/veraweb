@@ -878,7 +878,7 @@ class _SamSamOverlayState extends ConsumerState<_SamSamOverlay> {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final settings = ref.watch(
       settingsProvider.select(
         (value) => (value.samSamEnabled, value.samSamScale),
