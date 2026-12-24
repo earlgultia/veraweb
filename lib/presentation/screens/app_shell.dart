@@ -1213,9 +1213,9 @@ class _FloatingActionDock extends StatelessWidget {
                 ),
                 Center(
                   child: AnimatedRotation(
-                    turns: expanded ? .125 : 0,
-                    duration: const Duration(milliseconds: 520),
-                    curve: Curves.easeInOutCubic,
+                    turns: expanded ? 2.125 : 0,
+                    duration: const Duration(milliseconds: 720),
+                    curve: Curves.easeOutCubic,
                     child: Icon(
                       Icons.add_rounded,
                       size: 30,
@@ -9838,44 +9838,87 @@ class SettingsScreen extends ConsumerWidget {
             icon: Icons.smart_toy_rounded,
             color: const Color(0xFF4D9B91),
           ),
-          ListTile(
-            leading: const _SettingsGlyph(
-              icon: Icons.smart_toy_rounded,
-              color: Color(0xFF4D9B91),
-            ),
-            title: const Text('Choose companion'),
-            subtitle: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: s.aiCompanion,
-                isExpanded: true,
-                items: [
-                  const DropdownMenuItem(
-                    value: 'sam-sam',
-                    child: Text('Sam-Sam'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'yanna',
-                    child: Row(
-                      children: [
-                        Icon(
-                          s.yannaUnlocked
-                              ? Icons.lock_open_rounded
-                              : Icons.lock_rounded,
-                          size: 18,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(s.yannaUnlocked ? 'Yanna' : 'Yanna · Locked'),
-                      ],
-                    ),
-                  ),
-                ],
-                onChanged: (value) {
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                color: Theme.of(context).colorScheme.surfaceContainerHighest
+                    .withValues(alpha: .42),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant
+                      .withValues(alpha: .48),
+                ),
+              ),
+              child: PopupMenuButton<String>(
+                tooltip: 'Choose an AI companion',
+                padding: EdgeInsets.zero,
+                onSelected: (value) {
                   if (value == 'yanna') {
                     unawaited(unlockOrSelectYanna());
                   } else if (value == 'sam-sam') {
                     unawaited(selectSamSam());
                   }
                 },
+                itemBuilder: (context) => [
+                  _companionMenuItem(
+                    value: 'sam-sam',
+                    name: 'Sam-Sam',
+                    asset: 'assets/images/sam_sam_companion.png',
+                    selected: s.aiCompanion == 'sam-sam',
+                  ),
+                  _companionMenuItem(
+                    value: 'yanna',
+                    name: s.yannaUnlocked ? 'Yanna' : 'Yanna · Locked',
+                    asset: 'assets/images/yanna.png',
+                    selected: s.aiCompanion == 'yanna',
+                    locked: !s.yannaUnlocked,
+                  ),
+                ],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
+                  child: Row(
+                    children: [
+                      _CompanionPortrait(
+                        asset: s.aiCompanion == 'yanna'
+                            ? 'assets/images/yanna.png'
+                            : 'assets/images/sam_sam_companion.png',
+                        size: 52,
+                      ),
+                      const SizedBox(width: 13),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Choose your companion',
+                              style: Theme.of(context).textTheme.labelMedium
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              s.aiCompanion == 'yanna' ? 'Yanna' : 'Sam-Sam',
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.unfold_more_rounded,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -10977,6 +11020,67 @@ class _QuietToneOptions extends StatelessWidget {
       ],
     );
   }
+}
+
+PopupMenuItem<String> _companionMenuItem({
+  required String value,
+  required String name,
+  required String asset,
+  required bool selected,
+  bool locked = false,
+}) => PopupMenuItem<String>(
+  value: value,
+  child: Row(
+    children: [
+      _CompanionPortrait(asset: asset, size: 46),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(
+              value == 'sam-sam' ? 'Bible companion' : 'AI companion',
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.grey.shade700,
+              ),
+            ),
+          ],
+        ),
+      ),
+      if (locked)
+        const Icon(Icons.lock_rounded, size: 18)
+      else if (selected)
+        Icon(Icons.check_circle_rounded, color: AppTheme.gold, size: 20),
+    ],
+  ),
+);
+
+class _CompanionPortrait extends StatelessWidget {
+  const _CompanionPortrait({required this.asset, required this.size});
+
+  final String asset;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.primary.withValues(alpha: .10),
+      borderRadius: BorderRadius.circular(size * .32),
+      border: Border.all(
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: .15),
+      ),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Padding(
+      padding: EdgeInsets.all(size * .04),
+      child: Image.asset(asset, fit: BoxFit.contain),
+    ),
+  );
 }
 
 class _SettingsGlyph extends StatelessWidget {
