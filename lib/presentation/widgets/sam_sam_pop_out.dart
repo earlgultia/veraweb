@@ -256,7 +256,7 @@ class _SpeechBubble extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(17),
         child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
           child: DecoratedBox(
             key: bubbleKey,
             decoration: BoxDecoration(

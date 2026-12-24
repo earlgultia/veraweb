@@ -54,7 +54,6 @@ const _iosNavigationBarHeight = 76.0;
 const _navigationBarHeight = 86.0;
 const _navigationSurfaceHeight = 72.0;
 const _floatingDockExpandedHeight = 76.0;
-const _floatingDockCollapsedHeight = 64.0;
 const _navigationItemsBottomPadding = 10.0;
 const _samSamFooterClearance = 10.0;
 const _pwaFooterBottomGap = 12.0;
@@ -494,8 +493,8 @@ class _AppShellState extends ConsumerState<AppShell>
     with WidgetsBindingObserver {
   int index = 0;
   int _homeRefreshToken = 0;
-  bool _dockExpanded = false;
-  int _dockSmokeToken = 0;
+  final ValueNotifier<bool> _dockExpanded = ValueNotifier(false);
+  final ValueNotifier<int> _dockSmokeToken = ValueNotifier(0);
   int? _transitionSourceIndex;
   Timer? _sectionTransitionTimer;
   bool _notificationPermissionRequested = false;
@@ -526,10 +525,8 @@ class _AppShellState extends ConsumerState<AppShell>
 
   void _toggleNavigationDock() {
     unawaited(HapticFeedback.selectionClick());
-    setState(() {
-      if (_dockExpanded) _dockSmokeToken++;
-      _dockExpanded = !_dockExpanded;
-    });
+    if (_dockExpanded.value) _dockSmokeToken.value++;
+    _dockExpanded.value = !_dockExpanded.value;
   }
 
   List<int> _sectionPaintOrder(int count) {
@@ -557,6 +554,8 @@ class _AppShellState extends ConsumerState<AppShell>
   @override
   void dispose() {
     _sectionTransitionTimer?.cancel();
+    _dockExpanded.dispose();
+    _dockSmokeToken.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -806,37 +805,47 @@ class _AppShellState extends ConsumerState<AppShell>
           bottomNavigationBar: fullScreenNavigation
               ? Padding(
                   padding: EdgeInsets.only(bottom: navigationBottomMargin),
-                  child: _FloatingActionDock(
-                    expanded: _dockExpanded,
-                    selectedIndex: primaryTabs.contains(index)
-                        ? primaryTabs.indexOf(index)
-                        : 0,
-                    onToggle: _toggleNavigationDock,
-                    onSelected: (i) => _navigateToSection(primaryTabs[i]),
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: _dockExpanded,
+                    builder: (context, expanded, _) => _FloatingActionDock(
+                      expanded: expanded,
+                      selectedIndex: primaryTabs.contains(index)
+                          ? primaryTabs.indexOf(index)
+                          : 0,
+                      onToggle: _toggleNavigationDock,
+                      onSelected: (i) => _navigateToSection(primaryTabs[i]),
+                    ),
                   ),
                 )
               : SafeArea(
                   top: false,
-                  child: _FloatingActionDock(
-                    expanded: _dockExpanded,
-                    selectedIndex: primaryTabs.contains(index)
-                        ? primaryTabs.indexOf(index)
-                        : 0,
-                    onToggle: _toggleNavigationDock,
-                    onSelected: (i) => _navigateToSection(primaryTabs[i]),
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: _dockExpanded,
+                    builder: (context, expanded, _) => _FloatingActionDock(
+                      expanded: expanded,
+                      selectedIndex: primaryTabs.contains(index)
+                          ? primaryTabs.indexOf(index)
+                          : 0,
+                      onToggle: _toggleNavigationDock,
+                      onSelected: (i) => _navigateToSection(primaryTabs[i]),
+                    ),
                   ),
                 ),
         ),
-        _SamSamOverlay(
-          index: index,
-          dockExpanded: _dockExpanded,
-          smokeToken: _dockSmokeToken,
-          fullScreenNavigation: fullScreenNavigation,
-          navigationBottomMargin: navigationBottomMargin,
-          navigationItemsBottomPadding: navigationItemsBottomPadding,
-          navigationBarHeight: _dockExpanded
-              ? _floatingDockExpandedHeight
-              : _floatingDockCollapsedHeight,
+        ValueListenableBuilder<bool>(
+          valueListenable: _dockExpanded,
+          builder: (context, dockExpanded, _) => ValueListenableBuilder<int>(
+            valueListenable: _dockSmokeToken,
+            builder: (context, smokeToken, _) => _SamSamOverlay(
+              index: index,
+              dockExpanded: dockExpanded,
+              smokeToken: smokeToken,
+              fullScreenNavigation: fullScreenNavigation,
+              navigationBottomMargin: navigationBottomMargin,
+              navigationItemsBottomPadding: navigationItemsBottomPadding,
+              navigationBarHeight: _floatingDockExpandedHeight,
+            ),
+          ),
         ),
       ],
     );
@@ -899,41 +908,55 @@ class _SamSamOverlayState extends ConsumerState<_SamSamOverlay> {
                       _samSamFooterClearance
                 : widget.navigationBarHeight + _samSamFooterClearance,
           ),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: IgnorePointer(
-                  ignoring: !widget.dockExpanded,
-                  child: AnimatedOpacity(
-                    opacity: widget.dockExpanded ? 1 : 0,
-                    duration: const Duration(milliseconds: 360),
-                    curve: Curves.easeInOutCubic,
-                    child: AnimatedSlide(
-                      offset: widget.dockExpanded
-                          ? Offset.zero
-                          : const Offset(.22, .08),
-                      duration: const Duration(milliseconds: 440),
-                      curve: Curves.easeOutBack,
-                      child: AnimatedScale(
-                        scale: widget.dockExpanded ? 1 : .82,
-                        duration: const Duration(milliseconds: 360),
-                        curve: Curves.easeInCubic,
-                        child: RepaintBoundary(
-                          child: TickerMode(
-                            enabled: widget.dockExpanded,
-                            child: SamSamPopOut(
-                              initialScale: settings.$2,
-                              onScaleChanged: (scale) => ref
-                                  .read(settingsProvider.notifier)
-                                  .update(
-                                    ref
-                                        .read(settingsProvider)
-                                        .copyWith(samSamScale: scale),
-                                  ),
-                              onAsk: (question) => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => SamSamScreen(
-                                    initialQuestion: question,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final overlayWidth = constraints.maxWidth
+                  .clamp(0.0, 380.0)
+                  .toDouble();
+              final overlayHeight = constraints.maxHeight
+                  .clamp(0.0, 680.0)
+                  .toDouble();
+              return Align(
+                alignment: Alignment.bottomRight,
+                child: SizedBox(
+                  width: overlayWidth,
+                  height: overlayHeight,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          ignoring: !widget.dockExpanded,
+                          child: AnimatedOpacity(
+                            opacity: widget.dockExpanded ? 1 : 0,
+                            duration: const Duration(milliseconds: 520),
+                            curve: Curves.easeInOutCubic,
+                            child: AnimatedSlide(
+                              offset: widget.dockExpanded
+                                  ? Offset.zero
+                                  : const Offset(.22, .08),
+                              duration: const Duration(milliseconds: 620),
+                              curve: Curves.easeInOutCubic,
+                              child: RepaintBoundary(
+                                child: TickerMode(
+                                  enabled: widget.dockExpanded,
+                                  child: SamSamPopOut(
+                                    initialScale: settings.$2,
+                                    onScaleChanged: (scale) => ref
+                                        .read(settingsProvider.notifier)
+                                        .update(
+                                          ref
+                                              .read(settingsProvider)
+                                              .copyWith(samSamScale: scale),
+                                        ),
+                                    onAsk: (question) => Navigator.of(
+                                      context,
+                                    ).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => SamSamScreen(
+                                          initialQuestion: question,
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -941,32 +964,37 @@ class _SamSamOverlayState extends ConsumerState<_SamSamOverlay> {
                           ),
                         ),
                       ),
-                    ),
+                      if (_smokeBurst)
+                        Positioned(
+                          right: 0,
+                          bottom: 12,
+                          width: 150,
+                          height: 190,
+                          child: IgnorePointer(
+                            child: TweenAnimationBuilder<double>(
+                              key: ValueKey(widget.smokeToken),
+                              tween: Tween(begin: 0, end: 1),
+                              duration: const Duration(milliseconds: 1050),
+                              curve: Curves.easeOutCubic,
+                              onEnd: () {
+                                if (mounted) {
+                                  setState(() => _smokeBurst = false);
+                                }
+                              },
+                              builder: (context, progress, _) => CustomPaint(
+                                painter: _SamSamSmokePainter(
+                                  progress,
+                                  Theme.of(context).colorScheme.onSurface,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-              ),
-              if (_smokeBurst)
-                Positioned(
-                  right: 0,
-                  bottom: 12,
-                  width: 150,
-                  height: 190,
-                  child: IgnorePointer(
-                    child: TweenAnimationBuilder<double>(
-                      key: ValueKey(widget.smokeToken),
-                      tween: Tween(begin: 0, end: 1),
-                      duration: const Duration(milliseconds: 760),
-                      curve: Curves.easeOutCubic,
-                      onEnd: () {
-                        if (mounted) setState(() => _smokeBurst = false);
-                      },
-                      builder: (context, progress, _) => CustomPaint(
-                        painter: _SamSamSmokePainter(progress),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+              );
+            },
           ),
         ),
       ),
@@ -996,25 +1024,27 @@ class _FloatingActionDock extends StatelessWidget {
             ? (constraints.maxWidth - 24).clamp(0.0, 560.0).toDouble()
             : 58.0;
         return SizedBox(
-          height: expanded
-              ? _floatingDockExpandedHeight
-              : _floatingDockCollapsedHeight,
-          child: Center(
+          height: _floatingDockExpandedHeight,
+          child: Align(
+            alignment: Alignment.bottomRight,
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 420),
+              duration: const Duration(milliseconds: 620),
               curve: Curves.easeInOutCubic,
               width: width,
               height: expanded ? _navigationSurfaceHeight : 58,
               child: ClipRect(
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  reverseDuration: const Duration(milliseconds: 240),
+                  duration: const Duration(milliseconds: 460),
+                  reverseDuration: const Duration(milliseconds: 400),
                   switchInCurve: Curves.easeOutCubic,
                   switchOutCurve: Curves.easeInCubic,
                   transitionBuilder: (child, animation) => FadeTransition(
                     opacity: animation,
-                    child: ScaleTransition(
-                      scale: Tween<double>(begin: .88, end: 1).animate(animation),
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(.16, 0),
+                        end: Offset.zero,
+                      ).animate(animation),
                       child: child,
                     ),
                   ),
@@ -1051,7 +1081,7 @@ class _FloatingActionDock extends StatelessWidget {
           children: [
             Positioned.fill(
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                filter: ImageFilter.blur(sigmaX: 9, sigmaY: 9),
                 child: const SizedBox.expand(),
               ),
             ),
@@ -1118,9 +1148,11 @@ class _FloatingActionDock extends StatelessWidget {
       message: expanded ? 'Hide navigation' : 'Show navigation',
       child: Material(
         key: key,
-        color: palette.navigation.withValues(alpha: .20),
+        color: Colors.transparent,
+        elevation: 5,
+        shadowColor: palette.primary.withValues(alpha: .16),
         shape: CircleBorder(
-          side: BorderSide(color: Colors.white.withValues(alpha: .42)),
+          side: BorderSide(color: Colors.white.withValues(alpha: .52)),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -1129,17 +1161,44 @@ class _FloatingActionDock extends StatelessWidget {
           child: SizedBox(
             width: 48,
             height: 48,
-            child: Center(
-              child: AnimatedRotation(
-                turns: expanded ? .125 : 0,
-                duration: const Duration(milliseconds: 340),
-                curve: Curves.easeInOutCubic,
-                child: Icon(
-                  Icons.add_rounded,
-                  size: 30,
-                  color: palette.primary,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Positioned.fill(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 9, sigmaY: 9),
+                    child: const SizedBox.expand(),
+                  ),
                 ),
-              ),
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: palette.navigation.withValues(alpha: .18),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white.withValues(alpha: .32),
+                          palette.surface.withValues(alpha: .18),
+                          palette.primary.withValues(alpha: .12),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Center(
+                  child: AnimatedRotation(
+                    turns: expanded ? .125 : 0,
+                    duration: const Duration(milliseconds: 520),
+                    curve: Curves.easeInOutCubic,
+                    child: Icon(
+                      Icons.add_rounded,
+                      size: 30,
+                      color: palette.primary,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -1149,8 +1208,9 @@ class _FloatingActionDock extends StatelessWidget {
 }
 
 class _SamSamSmokePainter extends CustomPainter {
-  const _SamSamSmokePainter(this.progress);
+  const _SamSamSmokePainter(this.progress, this.inkColor);
   final double progress;
+  final Color inkColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1167,13 +1227,14 @@ class _SamSamSmokePainter extends CustomPainter {
       final (x, y, radiusFactor) = puffs[index];
       final drift = progress * (index.isEven ? -18 : 16);
       final radius = size.width * radiusFactor * (.55 + progress * .75);
+      final smokeColor = index % 3 == 0 ? AppTheme.gold : inkColor;
       final paint = Paint()
-        ..color = Colors.blueGrey.withValues(
-          alpha: .17 * (1 - progress) * (index.isOdd ? .72 : 1),
+        ..color = smokeColor.withValues(
+          alpha: .44 * (1 - progress) * (index.isOdd ? .78 : 1),
         )
         ..maskFilter = MaskFilter.blur(
           BlurStyle.normal,
-          5 + progress * 9,
+          4 + progress * 7,
         );
       canvas.drawCircle(
         Offset(size.width * x + drift, size.height * y - progress * 24),
@@ -1185,7 +1246,7 @@ class _SamSamSmokePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SamSamSmokePainter oldDelegate) =>
-      oldDelegate.progress != progress;
+      oldDelegate.progress != progress || oldDelegate.inkColor != inkColor;
 }
 
 PageRoute<T> _cinematicSectionRoute<T>(Widget page) => PageRouteBuilder<T>(
