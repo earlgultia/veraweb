@@ -906,7 +906,7 @@ class _SamSamOverlayState extends ConsumerState<_SamSamOverlay> {
     final aboveNavigation = widget.fullScreenNavigation;
     final companionBottomInset = settings.$3 == 'yanna'
         ? (aboveNavigation
-              ? widget.navigationBottomMargin
+              ? widget.navigationBottomMargin + _navigationSurfaceHeight + 2
               : widget.navigationBarHeight + _samSamFooterClearance)
         : (aboveNavigation
               ? widget.navigationBottomMargin + widget.navigationBarHeight
