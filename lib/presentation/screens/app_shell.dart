@@ -912,7 +912,9 @@ class _SamSamOverlayState extends ConsumerState<_SamSamOverlay> {
                     _yannaDockOverlap
               : widget.navigationBarHeight + _samSamFooterClearance)
         : (aboveNavigation
-              ? widget.navigationBottomMargin + widget.navigationBarHeight
+              ? widget.navigationBottomMargin +
+                    _navigationSurfaceHeight -
+                    2
               : 0.0);
     return Positioned.fill(
       child: SafeArea(
@@ -1053,26 +1055,40 @@ class _FloatingActionDock extends StatelessWidget {
                 curve: Curves.easeInOutCubic,
                 width: width,
                 height: expanded ? _navigationSurfaceHeight : 58,
-                child: ClipRect(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 460),
-                    reverseDuration: const Duration(milliseconds: 400),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(.16, 0),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
+                child: Stack(
+                  clipBehavior: Clip.hardEdge,
+                  children: [
+                    Positioned.fill(
+                      child: ClipRect(
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 460),
+                          reverseDuration: const Duration(milliseconds: 400),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          transitionBuilder: (child, animation) =>
+                              FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(.16, 0),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
+                              ),
+                          child: expanded
+                              ? _buildExpandedDock(palette)
+                              : const SizedBox.shrink(
+                                  key: ValueKey('collapsed-dock-surface'),
+                                ),
+                        ),
                       ),
                     ),
-                    child: expanded
-                        ? _buildExpandedDock(palette)
-                        : _buildCollapsedDock(palette),
-                  ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: _dockToggle(palette, expanded: expanded),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -1141,10 +1157,7 @@ class _FloatingActionDock extends StatelessWidget {
                       onTap: () => onSelected(index),
                     ),
                   ),
-                SizedBox(
-                  width: 48,
-                  child: _dockToggle(palette, expanded: true),
-                ),
+                const SizedBox(width: 48),
               ],
             ),
           ],
@@ -1153,23 +1166,13 @@ class _FloatingActionDock extends StatelessWidget {
     );
   }
 
-  Widget _buildCollapsedDock(VeralumePalette palette) => _dockToggle(
-    palette,
-    expanded: false,
-    key: const ValueKey('collapsed-floating-dock'),
-  );
-
-  Widget _dockToggle(
-    VeralumePalette palette, {
-    required bool expanded,
-    Key? key,
-  }) => Semantics(
+  Widget _dockToggle(VeralumePalette palette, {required bool expanded}) =>
+      Semantics(
     button: true,
     label: expanded ? 'Collapse navigation dock' : 'Open navigation dock',
     child: Tooltip(
       message: expanded ? 'Hide navigation' : 'Show navigation',
       child: Material(
-        key: key,
         color: Colors.transparent,
         elevation: 5,
         shadowColor: palette.primary.withValues(alpha: .16),
