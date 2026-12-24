@@ -53,6 +53,8 @@ bool get _isAndroidPlatform =>
 const _iosNavigationBarHeight = 76.0;
 const _navigationBarHeight = 86.0;
 const _navigationSurfaceHeight = 72.0;
+const _floatingDockExpandedHeight = 76.0;
+const _floatingDockCollapsedHeight = 64.0;
 const _navigationItemsBottomPadding = 10.0;
 const _samSamFooterClearance = 10.0;
 const _pwaFooterBottomGap = 12.0;
@@ -492,6 +494,8 @@ class _AppShellState extends ConsumerState<AppShell>
     with WidgetsBindingObserver {
   int index = 0;
   int _homeRefreshToken = 0;
+  bool _dockExpanded = false;
+  int _dockSmokeToken = 0;
   int? _transitionSourceIndex;
   Timer? _sectionTransitionTimer;
   bool _notificationPermissionRequested = false;
@@ -517,6 +521,14 @@ class _AppShellState extends ConsumerState<AppShell>
     });
     _sectionTransitionTimer = Timer(const Duration(milliseconds: 430), () {
       if (mounted) setState(() => _transitionSourceIndex = null);
+    });
+  }
+
+  void _toggleNavigationDock() {
+    unawaited(HapticFeedback.selectionClick());
+    setState(() {
+      if (_dockExpanded) _dockSmokeToken++;
+      _dockExpanded = !_dockExpanded;
     });
   }
 
@@ -749,9 +761,6 @@ class _AppShellState extends ConsumerState<AppShell>
               ? bottomViewPadding
               : _pwaFooterBottomGap)
         : 0.0;
-    final navigationBarHeight = fullScreenNavigation
-        ? _iosNavigationBarHeight
-        : _navigationBarHeight;
     final navigationItemsBottomPadding = fullScreenNavigation
         ? 0.0
         : _navigationItemsBottomPadding;
@@ -797,49 +806,76 @@ class _AppShellState extends ConsumerState<AppShell>
           bottomNavigationBar: fullScreenNavigation
               ? Padding(
                   padding: EdgeInsets.only(bottom: navigationBottomMargin),
-                  child: _RadiantNavigationBar(
+                  child: _FloatingActionDock(
+                    expanded: _dockExpanded,
                     selectedIndex: primaryTabs.contains(index)
                         ? primaryTabs.indexOf(index)
                         : 0,
+                    onToggle: _toggleNavigationDock,
                     onSelected: (i) => _navigateToSection(primaryTabs[i]),
                   ),
                 )
               : SafeArea(
                   top: false,
-                  child: _RadiantNavigationBar(
+                  child: _FloatingActionDock(
+                    expanded: _dockExpanded,
                     selectedIndex: primaryTabs.contains(index)
                         ? primaryTabs.indexOf(index)
                         : 0,
+                    onToggle: _toggleNavigationDock,
                     onSelected: (i) => _navigateToSection(primaryTabs[i]),
                   ),
                 ),
         ),
         _SamSamOverlay(
           index: index,
+          dockExpanded: _dockExpanded,
+          smokeToken: _dockSmokeToken,
           fullScreenNavigation: fullScreenNavigation,
           navigationBottomMargin: navigationBottomMargin,
           navigationItemsBottomPadding: navigationItemsBottomPadding,
-          navigationBarHeight: navigationBarHeight,
+          navigationBarHeight: _dockExpanded
+              ? _floatingDockExpandedHeight
+              : _floatingDockCollapsedHeight,
         ),
       ],
     );
   }
 }
 
-class _SamSamOverlay extends ConsumerWidget {
+class _SamSamOverlay extends ConsumerStatefulWidget {
   const _SamSamOverlay({
     required this.index,
+    required this.dockExpanded,
+    required this.smokeToken,
     required this.fullScreenNavigation,
     required this.navigationBottomMargin,
     required this.navigationItemsBottomPadding,
     required this.navigationBarHeight,
   });
 
+  final bool dockExpanded;
+  final int smokeToken;
   final int index;
   final bool fullScreenNavigation;
   final double navigationBottomMargin;
   final double navigationItemsBottomPadding;
   final double navigationBarHeight;
+
+  @override
+  ConsumerState<_SamSamOverlay> createState() => _SamSamOverlayState();
+}
+
+class _SamSamOverlayState extends ConsumerState<_SamSamOverlay> {
+  bool _smokeBurst = false;
+
+  @override
+  void didUpdateWidget(covariant _SamSamOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.smokeToken != oldWidget.smokeToken) {
+      _smokeBurst = true;
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -848,8 +884,8 @@ class _SamSamOverlay extends ConsumerWidget {
         (value) => (value.samSamEnabled, value.samSamScale),
       ),
     );
-    if (!settings.$1 || index == 7) return const SizedBox.shrink();
-    final aboveNavigation = fullScreenNavigation;
+    if (!settings.$1 || widget.index == 7) return const SizedBox.shrink();
+    final aboveNavigation = widget.fullScreenNavigation;
     return Positioned.fill(
       child: SafeArea(
         top: true,
@@ -857,29 +893,299 @@ class _SamSamOverlay extends ConsumerWidget {
         child: Padding(
           padding: EdgeInsets.only(
             bottom: aboveNavigation
-                ? navigationBottomMargin +
-                      navigationItemsBottomPadding +
-                      _navigationSurfaceHeight -
-                      2
-                : navigationBarHeight + _samSamFooterClearance,
+                ? widget.navigationBottomMargin +
+                      widget.navigationItemsBottomPadding +
+                      widget.navigationBarHeight +
+                      _samSamFooterClearance
+                : widget.navigationBarHeight + _samSamFooterClearance,
           ),
-          child: RepaintBoundary(
-            child: SamSamPopOut(
-              initialScale: settings.$2,
-              onScaleChanged: (scale) => ref
-                  .read(settingsProvider.notifier)
-                  .update(ref.read(settingsProvider).copyWith(samSamScale: scale)),
-              onAsk: (question) => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => SamSamScreen(initialQuestion: question),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  ignoring: !widget.dockExpanded,
+                  child: AnimatedOpacity(
+                    opacity: widget.dockExpanded ? 1 : 0,
+                    duration: const Duration(milliseconds: 360),
+                    curve: Curves.easeInOutCubic,
+                    child: AnimatedSlide(
+                      offset: widget.dockExpanded
+                          ? Offset.zero
+                          : const Offset(.22, .08),
+                      duration: const Duration(milliseconds: 440),
+                      curve: Curves.easeOutBack,
+                      child: AnimatedScale(
+                        scale: widget.dockExpanded ? 1 : .82,
+                        duration: const Duration(milliseconds: 360),
+                        curve: Curves.easeInCubic,
+                        child: RepaintBoundary(
+                          child: TickerMode(
+                            enabled: widget.dockExpanded,
+                            child: SamSamPopOut(
+                              initialScale: settings.$2,
+                              onScaleChanged: (scale) => ref
+                                  .read(settingsProvider.notifier)
+                                  .update(
+                                    ref
+                                        .read(settingsProvider)
+                                        .copyWith(samSamScale: scale),
+                                  ),
+                              onAsk: (question) => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => SamSamScreen(
+                                    initialQuestion: question,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (_smokeBurst)
+                Positioned(
+                  right: 0,
+                  bottom: 12,
+                  width: 150,
+                  height: 190,
+                  child: IgnorePointer(
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey(widget.smokeToken),
+                      tween: Tween(begin: 0, end: 1),
+                      duration: const Duration(milliseconds: 760),
+                      curve: Curves.easeOutCubic,
+                      onEnd: () {
+                        if (mounted) setState(() => _smokeBurst = false);
+                      },
+                      builder: (context, progress, _) => CustomPaint(
+                        painter: _SamSamSmokePainter(progress),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FloatingActionDock extends StatelessWidget {
+  const _FloatingActionDock({
+    required this.expanded,
+    required this.selectedIndex,
+    required this.onToggle,
+    required this.onSelected,
+  });
+
+  final bool expanded;
+  final int selectedIndex;
+  final VoidCallback onToggle;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = expanded
+            ? (constraints.maxWidth - 24).clamp(0.0, 560.0).toDouble()
+            : 58.0;
+        return SizedBox(
+          height: expanded
+              ? _floatingDockExpandedHeight
+              : _floatingDockCollapsedHeight,
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 420),
+              curve: Curves.easeInOutCubic,
+              width: width,
+              height: expanded ? _navigationSurfaceHeight : 58,
+              child: ClipRect(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  reverseDuration: const Duration(milliseconds: 240),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(
+                      scale: Tween<double>(begin: .88, end: 1).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: expanded
+                      ? _buildExpandedDock(palette)
+                      : _buildCollapsedDock(palette),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildExpandedDock(VeralumePalette palette) {
+    final radius = BorderRadius.circular(28);
+    return DecoratedBox(
+      key: const ValueKey('expanded-floating-dock'),
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: .13),
+            blurRadius: 24,
+            spreadRadius: -5,
+            offset: const Offset(0, 9),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                child: const SizedBox.expand(),
+              ),
+            ),
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: palette.navigation.withValues(alpha: .18),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.white.withValues(alpha: .30),
+                      palette.surface.withValues(alpha: .17),
+                      palette.primary.withValues(alpha: .10),
+                    ],
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: .42),
+                  ),
+                  borderRadius: radius,
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                for (var index = 0;
+                    index < _RadiantNavigationBar._items.length;
+                    index++)
+                  Expanded(
+                    child: _RadiantNavigationItem(
+                      icon: _RadiantNavigationBar._items[index].$1,
+                      selectedIcon: _RadiantNavigationBar._items[index].$2,
+                      label: _RadiantNavigationBar._items[index].$3,
+                      selected: selectedIndex == index,
+                      onTap: () => onSelected(index),
+                    ),
+                  ),
+                SizedBox(
+                  width: 48,
+                  child: _dockToggle(palette, expanded: true),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCollapsedDock(VeralumePalette palette) => _dockToggle(
+    palette,
+    expanded: false,
+    key: const ValueKey('collapsed-floating-dock'),
+  );
+
+  Widget _dockToggle(
+    VeralumePalette palette, {
+    required bool expanded,
+    Key? key,
+  }) => Semantics(
+    button: true,
+    label: expanded ? 'Collapse navigation dock' : 'Open navigation dock',
+    child: Tooltip(
+      message: expanded ? 'Hide navigation' : 'Show navigation',
+      child: Material(
+        key: key,
+        color: palette.navigation.withValues(alpha: .20),
+        shape: CircleBorder(
+          side: BorderSide(color: Colors.white.withValues(alpha: .42)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onToggle,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(
+              child: AnimatedRotation(
+                turns: expanded ? .125 : 0,
+                duration: const Duration(milliseconds: 340),
+                curve: Curves.easeInOutCubic,
+                child: Icon(
+                  Icons.add_rounded,
+                  size: 30,
+                  color: palette.primary,
                 ),
               ),
             ),
           ),
         ),
       ),
-    );
+    ),
+  );
+}
+
+class _SamSamSmokePainter extends CustomPainter {
+  const _SamSamSmokePainter(this.progress);
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const puffs = <(double, double, double)>[
+      (.28, .76, .18),
+      (.48, .62, .23),
+      (.68, .72, .19),
+      (.38, .43, .17),
+      (.62, .36, .20),
+      (.76, .50, .16),
+      (.22, .53, .15),
+    ];
+    for (var index = 0; index < puffs.length; index++) {
+      final (x, y, radiusFactor) = puffs[index];
+      final drift = progress * (index.isEven ? -18 : 16);
+      final radius = size.width * radiusFactor * (.55 + progress * .75);
+      final paint = Paint()
+        ..color = Colors.blueGrey.withValues(
+          alpha: .17 * (1 - progress) * (index.isOdd ? .72 : 1),
+        )
+        ..maskFilter = MaskFilter.blur(
+          BlurStyle.normal,
+          5 + progress * 9,
+        );
+      canvas.drawCircle(
+        Offset(size.width * x + drift, size.height * y - progress * 24),
+        radius,
+        paint,
+      );
+    }
   }
+
+  @override
+  bool shouldRepaint(covariant _SamSamSmokePainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 PageRoute<T> _cinematicSectionRoute<T>(Widget page) => PageRouteBuilder<T>(
@@ -5827,7 +6133,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                     key: ValueKey('reader-page-mode:$bookId:$chapter'),
                     controller: _pageController,
                     itemCount: pageSlices.length,
-                    onPageChanged: (value) => setState(() => _pageIndex = value),
+                    onPageChanged: (value) {
+                      if (value == _pageIndex) return;
+                      unawaited(HapticFeedback.lightImpact());
+                      setState(() => _pageIndex = value);
+                    },
                     itemBuilder: (context, pageNumber) {
                       final versesOnPage = pageSlices[pageNumber];
                       return AnimatedBuilder(
@@ -5840,42 +6150,50 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                             0.0,
                             1.0,
                           ).toDouble();
-                          return Transform(
-                            alignment: page >= pageNumber
-                                ? Alignment.centerRight
-                                : Alignment.centerLeft,
-                            transform: Matrix4.identity()
-                              ..setEntry(3, 2, .001)
-                              ..rotateY((pageNumber - page) * .045),
-                            child: Container(
-                              margin: const EdgeInsets.fromLTRB(14, 12, 14, 16),
-                              decoration: BoxDecoration(
-                                color: readingSurface,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .outlineVariant
-                                      .withValues(alpha: .5),
+                          return Transform.translate(
+                            offset: Offset((pageNumber - page) * 8, 0),
+                            child: Transform(
+                              alignment: page >= pageNumber
+                                  ? Alignment.centerRight
+                                  : Alignment.centerLeft,
+                              transform: Matrix4.identity()
+                                ..setEntry(3, 2, .001)
+                                ..rotateY((pageNumber - page) * .045),
+                              child: Container(
+                                margin: const EdgeInsets.fromLTRB(
+                                  14,
+                                  12,
+                                  14,
+                                  16,
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(
-                                      alpha: .08 + .12 * distance,
-                                    ),
-                                    blurRadius: 20 + 10 * distance,
-                                    offset: Offset(3 + 7 * distance, 8),
+                                decoration: BoxDecoration(
+                                  color: readingSurface,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .outlineVariant
+                                        .withValues(alpha: .5),
                                   ),
-                                  BoxShadow(
-                                    color: Colors.white.withValues(
-                                      alpha: .18 * (1 - distance),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: .08 + .12 * distance,
+                                      ),
+                                      blurRadius: 20 + 10 * distance,
+                                      offset: Offset(3 + 7 * distance, 8),
                                     ),
-                                    blurRadius: 8,
-                                    offset: const Offset(-3, -2),
-                                  ),
-                                ],
+                                    BoxShadow(
+                                      color: Colors.white.withValues(
+                                        alpha: .18 * (1 - distance),
+                                      ),
+                                      blurRadius: 8,
+                                      offset: const Offset(-3, -2),
+                                    ),
+                                  ],
+                                ),
+                                child: child,
                               ),
-                              child: child,
                             ),
                           );
                         },
@@ -6644,7 +6962,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Reading layout',
+                      'Living Bible Pages',
                       style: Theme.of(c).textTheme.titleMedium,
                     ),
                   ),
@@ -6659,7 +6977,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                       ButtonSegment(
                         value: 'pages',
                         icon: Icon(Icons.auto_stories_outlined),
-                        label: Text('Page turn'),
+                        label: Text('Book pages'),
                       ),
                     ],
                     selected: {s.readingMode},
@@ -6668,6 +6986,13 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                         .update(s.copyWith(readingMode: value.first)),
                   ),
                   if (s.readingMode == 'pages') ...[
+                    const SizedBox(height: 8),
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Turn through chapters with subtle page movement and a light haptic.',
+                      ),
+                    ),
                     const SizedBox(height: 10),
                     Align(
                       alignment: Alignment.centerLeft,
