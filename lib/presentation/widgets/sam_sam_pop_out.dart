@@ -187,16 +187,21 @@ class SamSamPopOutState extends State<SamSamPopOut> {
               Positioned(
                 right: 8,
                 bottom: 2,
-                child: SamSamAnimatedCharacter(
-                  key: ValueKey('companion-character-${widget.characterAsset}'),
-                  height: characterHeight,
-                  asset: widget.characterAsset,
-                  scaleFactor: _characterScale,
-                  semanticsLabel:
-                      '${widget.companionName}. Tap to see another Bible fact or story. Pinch to resize.',
-                  onTap: _tapSamSam,
-                  onScaleChanged: updateCharacterScale,
-                  onScaleEnd: _finishCharacterScale,
+                child: IgnorePointer(
+                  ignoring: widget.companionName == 'Yanna',
+                  child: SamSamAnimatedCharacter(
+                    key: ValueKey(
+                      'companion-character-${widget.characterAsset}',
+                    ),
+                    height: characterHeight,
+                    asset: widget.characterAsset,
+                    scaleFactor: _characterScale,
+                    semanticsLabel:
+                        '${widget.companionName}. Tap to see another Bible fact or story. Pinch to resize.',
+                    onTap: _tapSamSam,
+                    onScaleChanged: updateCharacterScale,
+                    onScaleEnd: _finishCharacterScale,
+                  ),
                 ),
               ),
               if (_bubbleVisible)
