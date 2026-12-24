@@ -40,6 +40,8 @@ class ReadingSettings {
     this.dailyVerseWidgetEnabled = false,
     this.samSamEnabled = true,
     this.samSamScale = .4,
+    this.aiCompanion = 'sam-sam',
+    this.yannaUnlocked = false,
     this.defaultVersionId = 1,
     this.openingAnimationEnabled = true,
     this.openingAnimationMode = 'every',
@@ -64,6 +66,8 @@ class ReadingSettings {
   final bool openingAnimationEnabled, openingAnimationSeen;
   final String openingAnimationMode;
   final double samSamScale;
+  final String aiCompanion;
+  final bool yannaUnlocked;
   final String readingWidth, readingMode, quietTone, quietControls;
   final int defaultVersionId;
   ReadingSettings copyWith({
@@ -87,6 +91,8 @@ class ReadingSettings {
     bool? dailyVerseWidgetEnabled,
     bool? samSamEnabled,
     double? samSamScale,
+    String? aiCompanion,
+    bool? yannaUnlocked,
     int? defaultVersionId,
     bool? loaded,
     bool? openingAnimationEnabled,
@@ -114,6 +120,8 @@ class ReadingSettings {
         dailyVerseWidgetEnabled ?? this.dailyVerseWidgetEnabled,
     samSamEnabled: samSamEnabled ?? this.samSamEnabled,
     samSamScale: samSamScale ?? this.samSamScale,
+    aiCompanion: aiCompanion ?? this.aiCompanion,
+    yannaUnlocked: yannaUnlocked ?? this.yannaUnlocked,
     defaultVersionId: defaultVersionId ?? this.defaultVersionId,
     loaded: loaded ?? this.loaded,
     openingAnimationEnabled:
@@ -164,6 +172,8 @@ class SettingsController extends StateNotifier<ReadingSettings> {
       await p.setString('quietTone', quietTone);
       await p.setBool(readingToneMigrationKey, true);
     }
+    final yannaUnlocked = p.getBool('yannaUnlocked') ?? false;
+    final storedCompanion = p.getString('aiCompanion');
     state = ReadingSettings(
       theme:
           VeralumeTheme.values[(p.getInt('radiantTheme') ??
@@ -190,6 +200,10 @@ class SettingsController extends StateNotifier<ReadingSettings> {
       dailyVerseWidgetEnabled: p.getBool('dailyVerseWidgetEnabled') ?? false,
       samSamEnabled: p.getBool('samSamEnabled') ?? true,
       samSamScale: (p.getDouble('samSamScale') ?? .4).clamp(.25, 1.35),
+      aiCompanion: storedCompanion == 'yanna' && yannaUnlocked
+          ? 'yanna'
+          : 'sam-sam',
+      yannaUnlocked: yannaUnlocked,
       defaultVersionId: p.getInt('defaultVersionId') ?? 1,
       openingAnimationEnabled: p.getBool('openingAnimationEnabled') ?? true,
       openingAnimationMode: openingAnimationMode,
@@ -222,6 +236,8 @@ class SettingsController extends StateNotifier<ReadingSettings> {
       p.setBool('dailyVerseWidgetEnabled', value.dailyVerseWidgetEnabled),
       p.setBool('samSamEnabled', value.samSamEnabled),
       p.setDouble('samSamScale', value.samSamScale),
+      p.setString('aiCompanion', value.aiCompanion),
+      p.setBool('yannaUnlocked', value.yannaUnlocked),
       p.setInt('defaultVersionId', value.defaultVersionId),
       p.setBool('openingAnimationEnabled', value.openingAnimationEnabled),
       p.setString('openingAnimationMode', value.openingAnimationMode),

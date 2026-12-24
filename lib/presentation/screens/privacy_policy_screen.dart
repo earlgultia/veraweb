@@ -59,9 +59,9 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 'Bookmarks, highlights, notes, prayers, reading history, study progress, game rewards, and app settings are stored in Veralume’s private app storage on this device. The app does not require an account, and this information is not synced to a Veralume account. You can clear reading history in Settings; removing the app or clearing its storage through your phone settings may remove locally stored information.',
           ),
           const _PolicySection(
-            title: 'Online Sam-Sam',
+            title: 'Online Bible companions',
             body:
-                'If you use Sam-Sam’s online AI, the question you submit and any Scripture or conversation context included with it are sent to Veralume’s online service and its configured AI provider to generate a reply. Do not include passwords, financial details, or other sensitive personal information. Bible reading and the other offline features do not require this service.',
+                'If you use Sam-Sam or Yanna online, the question you submit and any Scripture or conversation context included with it are sent to Veralume’s online service and its configured AI provider to generate a reply. Do not include passwords, financial details, or other sensitive personal information. Bible reading and the other offline features do not require this service.',
           ),
           const _PolicySection(
             title: 'Notifications and updates',
@@ -71,7 +71,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           const _PolicySection(
             title: 'Your choices',
             body:
-                'You can turn off reminders, the Daily Verse widget, and automatic update checks in Settings. You can also use Veralume offline and choose not to use online Sam-Sam.',
+                'You can turn off reminders, the Daily Verse widget, and automatic update checks in Settings. You can also use Veralume offline and choose not to use the online Bible companion.',
           ),
           const SizedBox(height: 8),
           Card(

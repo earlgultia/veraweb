@@ -75,6 +75,7 @@ class OnlineSamSamService {
   Future<String> ask({
     required String question,
     required String language,
+    String companion = 'sam-sam',
     List<Map<String, String>> conversation = const [],
     String scriptureContext = '',
   }) async {
@@ -104,6 +105,7 @@ class OnlineSamSamService {
             body: jsonEncode({
               'question': question,
               'language': language,
+              'companion': companion,
               'conversation': history,
               if (scriptureContext.trim().isNotEmpty)
                 'scriptureContext': scriptureContext.trim(),

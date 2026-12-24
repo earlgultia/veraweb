@@ -77,6 +77,7 @@ flutter:
     - assets/data/veralume.db
     - assets/academy/
     - assets/images/sam_sam_companion.png
+    - assets/images/yanna.png
     - assets/images/donation-qr.png
     - assets/branding/app-icon-source.png
 

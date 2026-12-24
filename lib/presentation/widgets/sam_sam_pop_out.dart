@@ -13,11 +13,15 @@ class SamSamPopOut extends StatefulWidget {
     super.key,
     required this.onAsk,
     this.initialScale = .4,
+    this.companionName = 'Sam-Sam',
+    this.characterAsset = 'assets/images/sam_sam_companion.png',
     this.onScaleChanged,
   });
 
   final ValueChanged<String> onAsk;
   final double initialScale;
+  final String companionName;
+  final String characterAsset;
   final ValueChanged<double>? onScaleChanged;
 
   @override
@@ -149,7 +153,10 @@ class SamSamPopOutState extends State<SamSamPopOut> {
         : hour < 18
         ? 'Good afternoon'
         : 'Good evening';
-    return '$timeOfDay! I’m Sam-Sam. How are you doing today? Let’s make a little time for God’s Word together.';
+    if (widget.companionName != 'Sam-Sam') {
+      return '$timeOfDay! I’m ${widget.companionName}. I’m here to explore God’s Word and talk through your questions with you.';
+    }
+    return '$timeOfDay! I’m ${widget.companionName}. How are you doing today? Let’s make a little time for God’s Word together.';
   }
 
   @override
@@ -183,9 +190,10 @@ class SamSamPopOutState extends State<SamSamPopOut> {
                 child: SamSamAnimatedCharacter(
                   key: const ValueKey('sam-sam-pop-out-character'),
                   height: characterHeight,
+                  asset: widget.characterAsset,
                   scaleFactor: _characterScale,
                   semanticsLabel:
-                      'Sam-Sam. Tap to see another Bible fact or story. Pinch to resize.',
+                      '${widget.companionName}. Tap to see another Bible fact or story. Pinch to resize.',
                   onTap: _tapSamSam,
                   onScaleChanged: updateCharacterScale,
                   onScaleEnd: _finishCharacterScale,
@@ -214,6 +222,7 @@ class SamSamPopOutState extends State<SamSamPopOut> {
                       bubbleKey: const ValueKey('sam-sam-thought-bubble'),
                       title: tip?.title ?? 'A little hello',
                       message: tip?.message ?? _greeting,
+                      companionName: widget.companionName,
                       reference: hasReference ? tip!.reference : null,
                       question: hasQuestion ? tip!.question : null,
                       onNext: _showNextTip,
@@ -234,6 +243,7 @@ class _SpeechBubble extends StatelessWidget {
     required this.bubbleKey,
     required this.title,
     required this.message,
+    required this.companionName,
     required this.onNext,
     required this.onAsk,
     this.reference,
@@ -243,6 +253,7 @@ class _SpeechBubble extends StatelessWidget {
   final Key bubbleKey;
   final String title;
   final String message;
+  final String companionName;
   final String? reference;
   final String? question;
   final VoidCallback onNext;
@@ -280,7 +291,7 @@ class _SpeechBubble extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Sam-Sam is thinking...',
+                    '$companionName is thinking...',
                     style: TextStyle(
                       color: colors.onSurfaceVariant,
                       fontSize: 11,
@@ -349,7 +360,7 @@ class _SpeechBubble extends StatelessWidget {
                       ),
                       if (question != null)
                         IconButton(
-                          tooltip: 'Chat with Sam-Sam',
+                          tooltip: 'Chat with $companionName',
                           visualDensity: VisualDensity.compact,
                           onPressed: () => onAsk(question!),
                           icon: const Icon(Icons.chat_bubble_outline_rounded),

@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ui' show ImageFilter;
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -57,6 +59,12 @@ const _floatingDockExpandedHeight = 76.0;
 const _navigationItemsBottomPadding = 10.0;
 const _samSamFooterClearance = 10.0;
 const _pwaFooterBottomGap = 12.0;
+const _yannaUnlockDigest =
+    'd8900fd4ae9ca2324a14f0dd7acfa62e11cf8cec7aeff72f1299c4f425119dd9';
+
+bool _matchesYannaUnlockCode(String value) =>
+    sha256.convert(utf8.encode(value.trim().toLowerCase())).toString() ==
+    _yannaUnlockDigest;
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -70,21 +78,21 @@ String _onlineFailureMessage(SamSamOnlineException error) {
     SamSamOnlineFailure.rateLimited =>
       'The online service is busy right now. Please try again shortly.',
     SamSamOnlineFailure.timeout =>
-      'Sam-Sam’s online reply took too long. Please try again.',
+      'The online companion reply took too long. Please try again.',
     SamSamOnlineFailure.unconfigured =>
-      'Online Sam-Sam is not connected to its service yet.',
+      'The online companion is not connected to its service yet.',
     SamSamOnlineFailure.offline =>
       'There is no internet connection. Please connect and try again.',
     SamSamOnlineFailure.invalidConfiguration =>
-      'Online Sam-Sam could not authenticate with its service. Please check the app configuration.',
+      'The online companion could not authenticate with its service. Please check the app configuration.',
     SamSamOnlineFailure.providerKeyInvalid =>
-      'Sam-Sam’s OpenRouter key is missing or rejected. Update OPENROUTER_API_KEY in Supabase Edge Function Secrets.',
+      'The OpenRouter key is missing or rejected. Check the Supabase Edge Function secrets.',
     SamSamOnlineFailure.providerCredits =>
       'OpenRouter requires account credits for this request. Check the provider account or choose an available free model.',
     SamSamOnlineFailure.modelsUnavailable =>
       'The configured free AI models are unavailable right now. Please try again later.',
     SamSamOnlineFailure.providerUnavailable =>
-      'Sam-Sam could not connect to OpenRouter. Please try again when the service is available.',
+      'The companion could not connect to OpenRouter. Please try again when the service is available.',
     SamSamOnlineFailure.unavailable =>
       'The online service could not be reached. Please try again.',
     SamSamOnlineFailure.server =>
@@ -890,7 +898,11 @@ class _SamSamOverlayState extends ConsumerState<_SamSamOverlay> {
   Widget build(BuildContext context) {
     final settings = ref.watch(
       settingsProvider.select(
-        (value) => (value.samSamEnabled, value.samSamScale),
+        (value) => (
+          value.samSamEnabled,
+          value.samSamScale,
+          value.aiCompanion,
+        ),
       ),
     );
     if (!settings.$1 || widget.index == 7) return const SizedBox.shrink();
@@ -941,6 +953,12 @@ class _SamSamOverlayState extends ConsumerState<_SamSamOverlay> {
                                   enabled: widget.dockExpanded,
                                   child: SamSamPopOut(
                                     initialScale: settings.$2,
+                                    companionName: settings.$3 == 'yanna'
+                                        ? 'Yanna'
+                                        : 'Sam-Sam',
+                                    characterAsset: settings.$3 == 'yanna'
+                                        ? 'assets/images/yanna.png'
+                                        : 'assets/images/sam_sam_companion.png',
                                     onScaleChanged: (scale) => ref
                                         .read(settingsProvider.notifier)
                                         .update(
@@ -954,6 +972,7 @@ class _SamSamOverlayState extends ConsumerState<_SamSamOverlay> {
                                       MaterialPageRoute(
                                         builder: (_) => SamSamScreen(
                                           initialQuestion: question,
+                                  companion: settings.$3,
                                         ),
                                       ),
                                     ),
@@ -7298,29 +7317,36 @@ class _SamSamMessage {
 }
 
 class SamSamScreen extends ConsumerStatefulWidget {
-  const SamSamScreen({super.key, this.initialQuestion});
+  const SamSamScreen({super.key, this.initialQuestion, this.companion});
   final String? initialQuestion;
+  final String? companion;
 
   @override
   ConsumerState<SamSamScreen> createState() => _SamSamScreenState();
 }
 
 class _SamSamScreenState extends ConsumerState<SamSamScreen> {
-  static const _welcomeMessage =
-      'Hi, I’m Sam-Sam. Ask me about Scripture, share what’s on your mind, or ask for practical help. I’ll keep our conversation in context.';
+  String get _companion =>
+      widget.companion ?? ref.read(settingsProvider).aiCompanion;
+  bool get _isYanna => _companion == 'yanna';
+  String get _companionName => _isYanna ? 'Yanna' : 'Sam-Sam';
+  String get _companionAsset => _isYanna
+      ? 'assets/images/yanna.png'
+      : 'assets/images/sam_sam_companion.png';
+  String get _welcomeMessage => _isYanna
+      ? 'Hi, I’m Yanna. Ask me about Scripture, share what’s on your mind, or ask for practical help. I’ll keep our conversation in context.'
+      : 'Hi, I’m Sam-Sam. Ask me about Scripture, share what’s on your mind, or ask for practical help. I’ll keep our conversation in context.';
 
   final _controller = TextEditingController();
   final _scrollController = ScrollController();
   late final SamSamAssistant _assistant;
   late final OnlineSamSamService _online;
-  final _messages = <_SamSamMessage>[
-    const _SamSamMessage(_welcomeMessage, fromSamSam: true),
-  ];
+  final _messages = <_SamSamMessage>[];
   bool _thinking = false;
   String _language = 'English';
 
-  static const _suggestions = [
-    'Hi Sam-Sam!',
+  List<String> get _suggestions => [
+    'Hi $_companionName!',
     'What can you do?',
     'What did I read yesterday?',
     'I feel anxious',
@@ -7331,6 +7357,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
   @override
   void initState() {
     super.initState();
+    _messages.add(_SamSamMessage(_welcomeMessage, fromSamSam: true));
     _assistant = SamSamAssistant(
       ref.read(bibleRepositoryProvider),
       journeyRepository: ref.read(journeyRepositoryProvider),
@@ -7400,15 +7427,18 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
             scriptureContext = await _scriptureContext(question, versionId);
           } catch (error) {
             debugPrint(
-              'Could not retrieve Scripture context for Sam-Sam: $error',
+              'Could not retrieve Scripture context for $_companionName: $error',
             );
           }
           reply = SamSamReply(
             await _online.ask(
-              question: question,
+              question: _isYanna
+                  ? 'Please answer in Yanna’s warm, encouraging voice as the Veralume Bible companion. Do not say you are Sam-Sam. User question: $question'
+                  : question,
               language: _language,
               conversation: history,
               scriptureContext: scriptureContext,
+              companion: _companion,
             ),
           );
           usedOnline = true;
@@ -7428,7 +7458,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
         reply = await _replyOffline(question, offlineConversation);
       }
     } catch (error) {
-      debugPrint('Sam-Sam could not prepare a response: $error');
+      debugPrint('$_companionName could not prepare a response: $error');
       reply = const SamSamReply(
         'I couldn’t prepare a reply just now. Please try sending your message again.',
       );
@@ -7436,7 +7466,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'Sam-Sam could not reach the online service or local Bible data. '
+              'The companion could not reach the online service or local Bible data. '
               'Please try again when the connection is available.',
             ),
           ),
@@ -7464,12 +7494,19 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
   Future<SamSamReply> _replyOffline(
     String question,
     List<String> offlineConversation,
-  ) => _assistant.ask(
-    question,
-    ref.read(settingsProvider).defaultVersionId,
-    language: _language,
-    conversation: offlineConversation,
-  );
+  ) async {
+    final reply = await _assistant.ask(
+      question,
+      ref.read(settingsProvider).defaultVersionId,
+      language: _language,
+      conversation: offlineConversation,
+    );
+    if (!_isYanna) return reply;
+    return SamSamReply(
+      reply.message.replaceAll('Sam-Sam', 'Yanna').replaceAll('SamSam', 'Yanna'),
+      verses: reply.verses,
+    );
+  }
 
   Future<String> _scriptureContext(String question, int versionId) async {
     final repository = ref.read(bibleRepositoryProvider);
@@ -7611,7 +7648,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
     setState(() {
       _messages
         ..clear()
-        ..add(const _SamSamMessage(_welcomeMessage, fromSamSam: true));
+        ..add(_SamSamMessage(_welcomeMessage, fromSamSam: true));
     });
     _scrollToEnd();
   }
@@ -7631,12 +7668,16 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
     appBar: AppBar(
       title: Row(
         children: [
-          const _SamSamAvatar(size: 40),
+          _SamSamAvatar(
+            size: 40,
+            companionName: _companionName,
+            asset: _companionAsset,
+          ),
           const SizedBox(width: 10),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Sam-Sam'),
+              Text(_companionName),
               Text(
                 _online.configured
                     ? 'Online AI when connected'
@@ -7677,16 +7718,20 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
               itemCount: _messages.length + (_thinking ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index == _messages.length) {
-                  return const Padding(
+                  return Padding(
                     padding: EdgeInsets.only(bottom: 12),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        _SamSamAvatar(size: 40),
+                        _SamSamAvatar(
+                          size: 40,
+                          companionName: _companionName,
+                          asset: _companionAsset,
+                        ),
                         SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Sam-Sam is looking through Scripture…',
+                            '$_companionName is looking through Scripture…',
                             style: TextStyle(fontStyle: FontStyle.italic),
                           ),
                         ),
@@ -7700,7 +7745,11 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
                   );
                 }
                 final message = _messages[index];
-                return _SamSamBubble(message: message);
+                return _SamSamBubble(
+                  message: message,
+                  companionName: _companionName,
+                  asset: _companionAsset,
+                );
               },
             ),
           ),
@@ -7731,7 +7780,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
               textInputAction: TextInputAction.send,
               onSubmitted: (_) => _ask(),
               decoration: InputDecoration(
-                hintText: 'Ask Sam-Sam about the Bible…',
+                hintText: 'Ask $_companionName about the Bible…',
                 prefixIcon: const Icon(Icons.chat_bubble_outline_rounded),
                 filled: true,
                 fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
@@ -7766,8 +7815,14 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
 }
 
 class _SamSamBubble extends ConsumerWidget {
-  const _SamSamBubble({required this.message});
+  const _SamSamBubble({
+    required this.message,
+    required this.companionName,
+    required this.asset,
+  });
   final _SamSamMessage message;
+  final String companionName;
+  final String asset;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Row(
@@ -7777,7 +7832,11 @@ class _SamSamBubble extends ConsumerWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       if (message.fromSamSam) ...[
-        _SamSamAvatar(size: 34),
+        _SamSamAvatar(
+          size: 34,
+          companionName: companionName,
+          asset: asset,
+        ),
         const SizedBox(width: 9),
       ],
       Flexible(
@@ -7863,13 +7922,20 @@ class _SamSamBubble extends ConsumerWidget {
 }
 
 class _SamSamAvatar extends StatelessWidget {
-  const _SamSamAvatar({required this.size});
+  const _SamSamAvatar({
+    required this.size,
+    this.companionName = 'Sam-Sam',
+    this.asset = 'assets/images/sam_sam_companion.png',
+  });
   final double size;
+  final String companionName;
+  final String asset;
 
   @override
   Widget build(BuildContext context) => SamSamAnimatedCharacter(
     height: size,
-    semanticsLabel: 'Sam-Sam, Bible companion',
+    asset: asset,
+    semanticsLabel: '$companionName, Bible companion',
   );
 }
 
@@ -9504,6 +9570,62 @@ class SettingsScreen extends ConsumerWidget {
       }
     }
 
+    Future<void> selectSamSam() => notifier.update(
+      s.copyWith(aiCompanion: 'sam-sam'),
+    );
+
+    Future<void> unlockOrSelectYanna() async {
+      if (s.yannaUnlocked) {
+        await notifier.update(s.copyWith(aiCompanion: 'yanna'));
+        return;
+      }
+      final codeController = TextEditingController();
+      final enteredCode = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Unlock Yanna'),
+          content: TextField(
+            controller: codeController,
+            autofocus: true,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
+            decoration: const InputDecoration(
+              labelText: 'Access code',
+              prefixIcon: Icon(Icons.lock_outline_rounded),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(
+                dialogContext,
+              ).pop(codeController.text),
+              child: const Text('Unlock'),
+            ),
+          ],
+        ),
+      );
+      codeController.dispose();
+      if (!context.mounted || enteredCode == null) return;
+      if (!_matchesYannaUnlockCode(enteredCode)) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('That access code was not recognized.')),
+          );
+        return;
+      }
+      await notifier.update(
+        s.copyWith(yannaUnlocked: true, aiCompanion: 'yanna'),
+      );
+    }
+
     return PageFrame(
       title: 'Settings',
       child: Column(
@@ -9703,16 +9825,58 @@ class SettingsScreen extends ConsumerWidget {
             onChanged: (v) => notifier.update(s.copyWith(rememberLastLight: v)),
           ),
           _Section(
-            'Sam-Sam',
+            'AI Companion',
             icon: Icons.smart_toy_rounded,
             color: const Color(0xFF4D9B91),
+          ),
+          ListTile(
+            leading: const _SettingsGlyph(
+              icon: Icons.smart_toy_rounded,
+              color: Color(0xFF4D9B91),
+            ),
+            title: const Text('Sam-Sam'),
+            subtitle: const Text('Offline Bible guide with online AI support'),
+            trailing: s.aiCompanion == 'sam-sam'
+                ? Icon(
+                    Icons.check_circle_rounded,
+                    color: Theme.of(context).colorScheme.primary,
+                  )
+                : null,
+            onTap: selectSamSam,
+          ),
+          ListTile(
+            leading: ClipOval(
+              child: Image.asset(
+                'assets/images/yanna.png',
+                width: 42,
+                height: 42,
+                fit: BoxFit.cover,
+              ),
+            ),
+            title: const Text('Yanna'),
+            subtitle: Text(
+              s.yannaUnlocked
+                  ? 'Unlocked · Offline Bible guide with online AI support'
+                  : 'Locked · Tap to enter an access code',
+            ),
+            trailing: Icon(
+              s.yannaUnlocked
+                  ? s.aiCompanion == 'yanna'
+                        ? Icons.check_circle_rounded
+                        : Icons.lock_open_rounded
+                  : Icons.lock_rounded,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            onTap: unlockOrSelectYanna,
           ),
           SwitchListTile(
             secondary: const _SettingsGlyph(
               icon: Icons.smart_toy_rounded,
               color: Color(0xFF4D9B91),
             ),
-            title: const Text('Show Sam-Sam companion'),
+            title: Text(
+              'Show ${s.aiCompanion == 'yanna' ? 'Yanna' : 'Sam-Sam'} companion',
+            ),
             subtitle: const Text('Show the companion when Veralume opens'),
             value: s.samSamEnabled,
             onChanged: (enabled) =>
@@ -9723,7 +9887,7 @@ class SettingsScreen extends ConsumerWidget {
               icon: Icons.face_rounded,
               color: Color(0xFFE18A62),
             ),
-            title: Text('Sam-Sam size · ${(s.samSamScale * 100).round()}%'),
+            title: Text('Companion size · ${(s.samSamScale * 100).round()}%'),
             subtitle: Slider(
               value: s.samSamScale,
               min: .25,

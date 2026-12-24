@@ -4,6 +4,7 @@ class SamSamAnimatedCharacter extends StatefulWidget {
   const SamSamAnimatedCharacter({
     super.key,
     required this.height,
+    this.asset = 'assets/images/sam_sam_companion.png',
     this.scaleFactor = 1,
     this.semanticsLabel = 'Sam-Sam, interactive Bible companion',
     this.onTap,
@@ -12,6 +13,7 @@ class SamSamAnimatedCharacter extends StatefulWidget {
   });
 
   final double height;
+  final String asset;
   final double scaleFactor;
   final String semanticsLabel;
   final VoidCallback? onTap;
@@ -24,7 +26,6 @@ class SamSamAnimatedCharacter extends StatefulWidget {
 }
 
 class _SamSamAnimatedCharacterState extends State<SamSamAnimatedCharacter> {
-  static const _asset = 'assets/images/sam_sam_companion.png';
   double _scaleAtGestureStart = .4;
   double _currentScale = .4;
 
@@ -61,7 +62,7 @@ class _SamSamAnimatedCharacterState extends State<SamSamAnimatedCharacter> {
         width: widget.height * .665,
         height: widget.height,
         child: Image.asset(
-          _asset,
+          widget.asset,
           width: double.infinity,
           height: double.infinity,
           fit: BoxFit.contain,
