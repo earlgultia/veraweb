@@ -188,7 +188,7 @@ class SamSamPopOutState extends State<SamSamPopOut> {
                 right: 8,
                 bottom: 2,
                 child: SamSamAnimatedCharacter(
-                  key: const ValueKey('sam-sam-pop-out-character'),
+                  key: ValueKey('companion-character-${widget.characterAsset}'),
                   height: characterHeight,
                   asset: widget.characterAsset,
                   scaleFactor: _characterScale,

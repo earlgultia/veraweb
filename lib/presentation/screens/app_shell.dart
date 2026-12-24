@@ -9576,7 +9576,9 @@ class SettingsScreen extends ConsumerWidget {
 
     Future<void> unlockOrSelectYanna() async {
       if (s.yannaUnlocked) {
-        await notifier.update(s.copyWith(aiCompanion: 'yanna'));
+        await notifier.update(
+          s.copyWith(aiCompanion: 'yanna', samSamEnabled: true),
+        );
         return;
       }
       final codeController = TextEditingController();
@@ -9622,7 +9624,11 @@ class SettingsScreen extends ConsumerWidget {
         return;
       }
       await notifier.update(
-        s.copyWith(yannaUnlocked: true, aiCompanion: 'yanna'),
+        s.copyWith(
+          yannaUnlocked: true,
+          aiCompanion: 'yanna',
+          samSamEnabled: true,
+        ),
       );
     }
 
@@ -9834,40 +9840,41 @@ class SettingsScreen extends ConsumerWidget {
               icon: Icons.smart_toy_rounded,
               color: Color(0xFF4D9B91),
             ),
-            title: const Text('Sam-Sam'),
-            subtitle: const Text('Offline Bible guide with online AI support'),
-            trailing: s.aiCompanion == 'sam-sam'
-                ? Icon(
-                    Icons.check_circle_rounded,
-                    color: Theme.of(context).colorScheme.primary,
-                  )
-                : null,
-            onTap: selectSamSam,
-          ),
-          ListTile(
-            leading: ClipOval(
-              child: Image.asset(
-                'assets/images/yanna.png',
-                width: 42,
-                height: 42,
-                fit: BoxFit.cover,
+            title: const Text('Choose companion'),
+            subtitle: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: s.aiCompanion,
+                isExpanded: true,
+                items: [
+                  const DropdownMenuItem(
+                    value: 'sam-sam',
+                    child: Text('Sam-Sam'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'yanna',
+                    child: Row(
+                      children: [
+                        Icon(
+                          s.yannaUnlocked
+                              ? Icons.lock_open_rounded
+                              : Icons.lock_rounded,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(s.yannaUnlocked ? 'Yanna' : 'Yanna · Locked'),
+                      ],
+                    ),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value == 'yanna') {
+                    unawaited(unlockOrSelectYanna());
+                  } else if (value == 'sam-sam') {
+                    unawaited(selectSamSam());
+                  }
+                },
               ),
             ),
-            title: const Text('Yanna'),
-            subtitle: Text(
-              s.yannaUnlocked
-                  ? 'Unlocked · Offline Bible guide with online AI support'
-                  : 'Locked · Tap to enter an access code',
-            ),
-            trailing: Icon(
-              s.yannaUnlocked
-                  ? s.aiCompanion == 'yanna'
-                        ? Icons.check_circle_rounded
-                        : Icons.lock_open_rounded
-                  : Icons.lock_rounded,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            onTap: unlockOrSelectYanna,
           ),
           SwitchListTile(
             secondary: const _SettingsGlyph(
