@@ -58,7 +58,7 @@ const _navigationSurfaceHeight = 72.0;
 const _floatingDockExpandedHeight = 76.0;
 const _navigationItemsBottomPadding = 10.0;
 const _samSamFooterClearance = 10.0;
-const _yannaDockOverlap = 18.0;
+const _yannaDockOverlap = 32.0;
 const _pwaFooterBottomGap = 12.0;
 const _yannaUnlockDigest =
     'd8900fd4ae9ca2324a14f0dd7acfa62e11cf8cec7aeff72f1299c4f425119dd9';
