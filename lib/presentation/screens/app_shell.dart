@@ -1021,36 +1021,39 @@ class _FloatingActionDock extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = expanded
-            ? (constraints.maxWidth - 24).clamp(0.0, 560.0).toDouble()
+            ? (constraints.maxWidth - 28).clamp(0.0, 560.0).toDouble()
             : 58.0;
         return SizedBox(
           height: _floatingDockExpandedHeight,
           child: Align(
             alignment: Alignment.bottomRight,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 620),
-              curve: Curves.easeInOutCubic,
-              width: width,
-              height: expanded ? _navigationSurfaceHeight : 58,
-              child: ClipRect(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 460),
-                  reverseDuration: const Duration(milliseconds: 400),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(
-                      position: Tween<Offset>(
-                        begin: const Offset(.16, 0),
-                        end: Offset.zero,
-                      ).animate(animation),
-                      child: child,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 620),
+                curve: Curves.easeInOutCubic,
+                width: width,
+                height: expanded ? _navigationSurfaceHeight : 58,
+                child: ClipRect(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 460),
+                    reverseDuration: const Duration(milliseconds: 400),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(.16, 0),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
                     ),
+                    child: expanded
+                        ? _buildExpandedDock(palette)
+                        : _buildCollapsedDock(palette),
                   ),
-                  child: expanded
-                      ? _buildExpandedDock(palette)
-                      : _buildCollapsedDock(palette),
                 ),
               ),
             ),
@@ -1081,7 +1084,7 @@ class _FloatingActionDock extends StatelessWidget {
           children: [
             Positioned.fill(
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 9, sigmaY: 9),
+                filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
                 child: const SizedBox.expand(),
               ),
             ),
@@ -1166,7 +1169,7 @@ class _FloatingActionDock extends StatelessWidget {
               children: [
                 Positioned.fill(
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 9, sigmaY: 9),
+                    filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
                     child: const SizedBox.expand(),
                   ),
                 ),
