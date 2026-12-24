@@ -885,6 +885,29 @@ class _SamSamOverlay extends ConsumerStatefulWidget {
 
 class _SamSamOverlayState extends ConsumerState<_SamSamOverlay> {
   bool _smokeBurst = false;
+  Offset? _dragTopLeft;
+
+  void _dragCompanion(Offset delta, Offset start, double maxX, double maxY) {
+    final current = _dragTopLeft ?? start;
+    setState(() {
+      _dragTopLeft = Offset(
+        (current.dx + delta.dx).clamp(0.0, maxX).toDouble(),
+        (current.dy + delta.dy).clamp(0.0, maxY).toDouble(),
+      );
+    });
+  }
+
+  Future<void> _saveCompanionPosition(double maxX, double maxY) async {
+    final position = _dragTopLeft;
+    if (position == null) return;
+    await ref.read(settingsProvider.notifier).update(
+      ref.read(settingsProvider).copyWith(
+        samSamPositionX: maxX == 0 ? 0 : position.dx / maxX,
+        samSamPositionY: maxY == 0 ? 0 : position.dy / maxY,
+      ),
+    );
+    if (mounted) setState(() => _dragTopLeft = null);
+  }
 
   @override
   void didUpdateWidget(covariant _SamSamOverlay oldWidget) {
@@ -902,6 +925,8 @@ class _SamSamOverlayState extends ConsumerState<_SamSamOverlay> {
           value.samSamEnabled,
           value.samSamScale,
           value.aiCompanion,
+          value.samSamPositionX,
+          value.samSamPositionY,
         ),
       ),
     );
@@ -923,56 +948,79 @@ class _SamSamOverlayState extends ConsumerState<_SamSamOverlay> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final overlayWidth = constraints.maxWidth
-                  .clamp(0.0, 380.0)
+                  .clamp(0.0, 280.0)
                   .toDouble();
               final overlayHeight = constraints.maxHeight
-                  .clamp(0.0, 680.0)
+                  .clamp(0.0, 300.0)
                   .toDouble();
-              return Align(
-                alignment: Alignment.bottomRight,
-                child: SizedBox(
-                  width: overlayWidth,
-                  height: overlayHeight,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          ignoring: !widget.dockExpanded,
-                          child: AnimatedOpacity(
-                            opacity: widget.dockExpanded ? 1 : 0,
-                            duration: const Duration(milliseconds: 520),
-                            curve: Curves.easeInOutCubic,
-                            child: AnimatedSlide(
-                              offset: widget.dockExpanded
-                                  ? Offset.zero
-                                  : const Offset(.22, .08),
-                              duration: const Duration(milliseconds: 620),
+              final maxX = (constraints.maxWidth - overlayWidth)
+                  .clamp(0.0, double.infinity)
+                  .toDouble();
+              final maxY = (constraints.maxHeight - overlayHeight)
+                  .clamp(0.0, double.infinity)
+                  .toDouble();
+              final savedPosition = Offset(
+                maxX * settings.$4,
+                maxY * settings.$5,
+              );
+              final position = _dragTopLeft ?? savedPosition;
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    left: position.dx.clamp(0.0, maxX).toDouble(),
+                    top: position.dy.clamp(0.0, maxY).toDouble(),
+                    width: overlayWidth,
+                    height: overlayHeight,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            ignoring: !widget.dockExpanded,
+                            child: AnimatedOpacity(
+                              opacity: widget.dockExpanded ? 1 : 0,
+                              duration: const Duration(milliseconds: 520),
                               curve: Curves.easeInOutCubic,
-                              child: RepaintBoundary(
-                                child: TickerMode(
-                                  enabled: widget.dockExpanded,
-                                  child: SamSamPopOut(
-                                    initialScale: settings.$2,
-                                    companionName: settings.$3 == 'yanna'
-                                        ? 'Yanna'
-                                        : 'Sam-Sam',
-                                    characterAsset: settings.$3 == 'yanna'
-                                        ? 'assets/images/yanna.png'
-                                        : 'assets/images/sam_sam_companion.png',
-                                    onScaleChanged: (scale) => ref
-                                        .read(settingsProvider.notifier)
-                                        .update(
-                                          ref
-                                              .read(settingsProvider)
-                                              .copyWith(samSamScale: scale),
-                                        ),
-                                    onAsk: (question) => Navigator.of(
-                                      context,
-                                    ).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => SamSamScreen(
-                                          initialQuestion: question,
-                                  companion: settings.$3,
+                              child: AnimatedSlide(
+                                offset: widget.dockExpanded
+                                    ? Offset.zero
+                                    : const Offset(.22, .08),
+                                duration: const Duration(milliseconds: 620),
+                                curve: Curves.easeInOutCubic,
+                                child: RepaintBoundary(
+                                  child: TickerMode(
+                                    enabled: widget.dockExpanded,
+                                    child: SamSamPopOut(
+                                      initialScale: settings.$2,
+                                      companionName: settings.$3 == 'yanna'
+                                          ? 'Yanna'
+                                          : 'Sam-Sam',
+                                      characterAsset: settings.$3 == 'yanna'
+                                          ? 'assets/images/yanna.png'
+                                          : 'assets/images/sam_sam_companion.png',
+                                      onDragDelta: (delta) => _dragCompanion(
+                                        delta,
+                                        savedPosition,
+                                        maxX,
+                                        maxY,
+                                      ),
+                                      onDragEnd: () =>
+                                          _saveCompanionPosition(maxX, maxY),
+                                      onScaleChanged: (scale) => ref
+                                          .read(settingsProvider.notifier)
+                                          .update(
+                                            ref
+                                                .read(settingsProvider)
+                                                .copyWith(samSamScale: scale),
+                                          ),
+                                      onAsk: (question) => Navigator.of(
+                                        context,
+                                      ).push(
+                                        MaterialPageRoute(
+                                          builder: (_) => SamSamScreen(
+                                            initialQuestion: question,
+                                            companion: settings.$3,
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -982,36 +1030,36 @@ class _SamSamOverlayState extends ConsumerState<_SamSamOverlay> {
                             ),
                           ),
                         ),
-                      ),
-                      if (_smokeBurst)
-                        Positioned(
-                          right: 0,
-                          bottom: 12,
-                          width: 150,
-                          height: 190,
-                          child: IgnorePointer(
-                            child: TweenAnimationBuilder<double>(
-                              key: ValueKey(widget.smokeToken),
-                              tween: Tween(begin: 0, end: 1),
-                              duration: const Duration(milliseconds: 1050),
-                              curve: Curves.easeOutCubic,
-                              onEnd: () {
-                                if (mounted) {
-                                  setState(() => _smokeBurst = false);
-                                }
-                              },
-                              builder: (context, progress, _) => CustomPaint(
-                                painter: _SamSamSmokePainter(
-                                  progress,
-                                  Theme.of(context).colorScheme.onSurface,
+                        if (_smokeBurst)
+                          Positioned(
+                            right: 0,
+                            bottom: 12,
+                            width: 150,
+                            height: 190,
+                            child: IgnorePointer(
+                              child: TweenAnimationBuilder<double>(
+                                key: ValueKey(widget.smokeToken),
+                                tween: Tween(begin: 0, end: 1),
+                                duration: const Duration(milliseconds: 1050),
+                                curve: Curves.easeOutCubic,
+                                onEnd: () {
+                                  if (mounted) {
+                                    setState(() => _smokeBurst = false);
+                                  }
+                                },
+                                builder: (context, progress, _) => CustomPaint(
+                                  painter: _SamSamSmokePainter(
+                                    progress,
+                                    Theme.of(context).colorScheme.onSurface,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                ],
               );
             },
           ),

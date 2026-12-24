@@ -16,6 +16,8 @@ class SamSamPopOut extends StatefulWidget {
     this.companionName = 'Sam-Sam',
     this.characterAsset = 'assets/images/sam_sam_companion.png',
     this.onScaleChanged,
+    this.onDragDelta,
+    this.onDragEnd,
   });
 
   final ValueChanged<String> onAsk;
@@ -23,6 +25,8 @@ class SamSamPopOut extends StatefulWidget {
   final String companionName;
   final String characterAsset;
   final ValueChanged<double>? onScaleChanged;
+  final ValueChanged<Offset>? onDragDelta;
+  final VoidCallback? onDragEnd;
 
   @override
   SamSamPopOutState createState() => SamSamPopOutState();
@@ -169,7 +173,7 @@ class SamSamPopOutState extends State<SamSamPopOut> {
         builder: (context, constraints) {
           if (!_visible) return const SizedBox.expand();
 
-          final height = math.min(244.0, constraints.maxHeight * .36);
+          final height = math.min(244.0, constraints.maxHeight * .82);
           final characterHeight = height * _characterScale;
           final characterWidth = characterHeight * .665;
           final sideBubbleWidth = constraints.maxWidth - characterWidth - 34;
@@ -197,6 +201,36 @@ class SamSamPopOutState extends State<SamSamPopOut> {
                   onTap: _tapSamSam,
                   onScaleChanged: updateCharacterScale,
                   onScaleEnd: _finishCharacterScale,
+                ),
+              ),
+              Positioned(
+                right: math.max(8, characterWidth * .46),
+                bottom: math.max(12, characterHeight - 24),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onPanUpdate: (details) =>
+                      widget.onDragDelta?.call(details.delta),
+                  onPanEnd: (_) => widget.onDragEnd?.call(),
+                  onPanCancel: widget.onDragEnd,
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: .82),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: .2),
+                      ),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x22000000), blurRadius: 8),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.drag_indicator_rounded,
+                      size: 19,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
                 ),
               ),
               if (_bubbleVisible)

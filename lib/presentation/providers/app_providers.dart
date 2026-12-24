@@ -40,6 +40,8 @@ class ReadingSettings {
     this.dailyVerseWidgetEnabled = false,
     this.samSamEnabled = true,
     this.samSamScale = .4,
+    this.samSamPositionX = 1,
+    this.samSamPositionY = 1,
     this.aiCompanion = 'sam-sam',
     this.yannaUnlocked = false,
     this.defaultVersionId = 1,
@@ -66,6 +68,7 @@ class ReadingSettings {
   final bool openingAnimationEnabled, openingAnimationSeen;
   final String openingAnimationMode;
   final double samSamScale;
+  final double samSamPositionX, samSamPositionY;
   final String aiCompanion;
   final bool yannaUnlocked;
   final String readingWidth, readingMode, quietTone, quietControls;
@@ -91,6 +94,8 @@ class ReadingSettings {
     bool? dailyVerseWidgetEnabled,
     bool? samSamEnabled,
     double? samSamScale,
+    double? samSamPositionX,
+    double? samSamPositionY,
     String? aiCompanion,
     bool? yannaUnlocked,
     int? defaultVersionId,
@@ -120,6 +125,8 @@ class ReadingSettings {
         dailyVerseWidgetEnabled ?? this.dailyVerseWidgetEnabled,
     samSamEnabled: samSamEnabled ?? this.samSamEnabled,
     samSamScale: samSamScale ?? this.samSamScale,
+    samSamPositionX: samSamPositionX ?? this.samSamPositionX,
+    samSamPositionY: samSamPositionY ?? this.samSamPositionY,
     aiCompanion: aiCompanion ?? this.aiCompanion,
     yannaUnlocked: yannaUnlocked ?? this.yannaUnlocked,
     defaultVersionId: defaultVersionId ?? this.defaultVersionId,
@@ -200,6 +207,12 @@ class SettingsController extends StateNotifier<ReadingSettings> {
       dailyVerseWidgetEnabled: p.getBool('dailyVerseWidgetEnabled') ?? false,
       samSamEnabled: p.getBool('samSamEnabled') ?? true,
       samSamScale: (p.getDouble('samSamScale') ?? .4).clamp(.25, 1.35),
+      samSamPositionX: (p.getDouble('samSamPositionX') ?? 1)
+          .clamp(0, 1)
+          .toDouble(),
+      samSamPositionY: (p.getDouble('samSamPositionY') ?? 1)
+          .clamp(0, 1)
+          .toDouble(),
       aiCompanion: storedCompanion == 'yanna' && yannaUnlocked
           ? 'yanna'
           : 'sam-sam',
@@ -236,6 +249,8 @@ class SettingsController extends StateNotifier<ReadingSettings> {
       p.setBool('dailyVerseWidgetEnabled', value.dailyVerseWidgetEnabled),
       p.setBool('samSamEnabled', value.samSamEnabled),
       p.setDouble('samSamScale', value.samSamScale),
+      p.setDouble('samSamPositionX', value.samSamPositionX),
+      p.setDouble('samSamPositionY', value.samSamPositionY),
       p.setString('aiCompanion', value.aiCompanion),
       p.setBool('yannaUnlocked', value.yannaUnlocked),
       p.setInt('defaultVersionId', value.defaultVersionId),
