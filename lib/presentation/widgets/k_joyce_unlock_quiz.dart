@@ -301,7 +301,15 @@ class _KJoyceUnlockQuizState extends State<KJoyceUnlockQuiz> {
 
 List<_KJoyceQuestion> _randomizedQuestions() {
   final random = Random();
-  final pool = <({String prompt, String answer, List<String> options})>[
+  final pool =
+      <({
+        String prompt,
+        String answer,
+        List<String> options,
+        String contextHint,
+        String recallHint,
+        String eliminationHint,
+      })>[
     (prompt: 'Who was the father of Bezalel, the craftsman appointed for the tabernacle?', answer: 'Uri', options: ['Uri', 'Huram', 'Oholiab', 'Aholibamah'], contextHint: 'The answer appears in the genealogy of the craftspeople in Exodus.', recallHint: 'His name is a short three-letter name.', eliminationHint: 'It is not the name of Bezalel’s grandfather.'),
     (prompt: 'What was the name of Jeremiah’s cousin who sold him the field at Anathoth?', answer: 'Hanamel', options: ['Hanamel', 'Baruch', 'Gedaliah', 'Pashhur'], contextHint: 'Look to Jeremiah’s account of buying family land during the siege.', recallHint: 'The seller was a relative from the prophet’s hometown.', eliminationHint: 'Baruch recorded the deed; he was not the seller.'),
     (prompt: 'Which Ethiopian official rescued Jeremiah from the cistern?', answer: 'Ebed-Melech', options: ['Ebed-Melech', 'Baruch', 'Nergal-Sharezer', 'Gedaliah'], contextHint: 'This rescue happens in the royal court narrative in Jeremiah 38.', recallHint: 'His name is hyphenated in many English translations.', eliminationHint: 'He was a court official, not Jeremiah’s scribe.'),
@@ -338,7 +346,11 @@ List<_KJoyceQuestion> _randomizedQuestions() {
 
   return pool.take(5).map((item) {
     final options = [...item.options]..shuffle(random);
-    final hints = item.hints;
+    final hints = [
+      item.contextHint,
+      item.recallHint,
+      item.eliminationHint,
+    ];
     hints.shuffle(random);
     return _KJoyceQuestion(
       prompt: item.prompt,
