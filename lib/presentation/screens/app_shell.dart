@@ -76,7 +76,7 @@ bool _matchesKJoyceUnlockCode(String value) =>
 
 String _companionDisplayName(String companion) => switch (companion) {
   'yanna' => 'Yanna',
-  'kjoyce' => 'KJoyce',
+  'kjoyce' => 'Lilli',
   _ => 'Sam-Sam',
 };
 
@@ -7389,7 +7389,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
     _ => 'assets/images/sam_sam_companion.png',
   };
   String get _welcomeMessage => _isKJoyce
-      ? 'Hi, I’m KJoyce. I’m here to help you explore Scripture with care and curiosity.'
+      ? 'Hi, I’m Lilli. I’m here to help you explore Scripture with care and curiosity.'
       : _isYanna
       ? 'Hi, I’m Yanna. Ask me about Scripture, share what’s on your mind, or ask for practical help. I’ll keep our conversation in context.'
       : 'Hi, I’m Sam-Sam. Ask me about Scripture, share what’s on your mind, or ask for practical help. I’ll keep our conversation in context.';
@@ -7492,7 +7492,7 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
               question: _isYanna
                   ? 'Please answer in Yanna’s warm, encouraging voice as the Veralume Bible companion. Do not say you are Sam-Sam. User question: $question'
                   : _isKJoyce
-                  ? 'Please answer in KJoyce’s warm, thoughtful voice as the Veralume Bible companion. Do not say you are Sam-Sam. User question: $question'
+                  ? 'Please answer in Lilli’s warm, thoughtful voice as the Veralume Bible companion. Do not say you are Sam-Sam. User question: $question'
                   : question,
               language: _language,
               conversation: history,
@@ -9755,7 +9755,7 @@ class SettingsScreen extends ConsumerWidget {
       final enteredCode = await showDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Unlock KJoyce'),
+          title: const Text('Unlock Lilli'),
           content: TextField(
             controller: codeController,
             autofocus: true,
@@ -9813,7 +9813,7 @@ class SettingsScreen extends ConsumerWidget {
           ..hideCurrentSnackBar()
           ..showSnackBar(
             const SnackBar(
-              content: Text('KJoyce stays locked. Enter the code to try a new quiz.'),
+              content: Text('Lilli stays locked. Enter the code to try a new quiz.'),
             ),
           );
       }
@@ -10079,7 +10079,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   _companionMenuItem(
                     value: 'kjoyce',
-                    name: s.kJoyceUnlocked ? 'KJoyce' : 'KJoyce · Locked',
+                    name: s.kJoyceUnlocked ? 'Lilli' : 'Lilli · Locked',
                     asset: 'assets/images/k_joyce.png',
                     selected: s.aiCompanion == 'kjoyce',
                     locked: !s.kJoyceUnlocked,

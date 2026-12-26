@@ -121,7 +121,7 @@ class _KJoyceUnlockQuizState extends State<KJoyceUnlockQuiz> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'KJoyce’s Bible Challenge',
+              'Lilli’s Bible Challenge',
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
@@ -281,7 +281,7 @@ class _KJoyceUnlockQuizState extends State<KJoyceUnlockQuiz> {
         const SizedBox(height: 8),
         Text(
           _passed
-              ? 'You answered all five questions correctly. KJoyce is ready to join you.'
+              ? 'You answered all five questions correctly. Lilli is ready to join you.'
               : 'You got $_score out of 5. You can enter the code and take a new randomized quiz next time.',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium,
@@ -291,7 +291,7 @@ class _KJoyceUnlockQuizState extends State<KJoyceUnlockQuiz> {
           width: double.infinity,
           child: FilledButton(
             onPressed: () => Navigator.of(context).pop(_passed),
-            child: Text(_passed ? 'Unlock KJoyce' : 'Close'),
+            child: Text(_passed ? 'Unlock Lilli' : 'Close'),
           ),
         ),
       ],
