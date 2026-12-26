@@ -11,11 +11,12 @@ class KJoyceUnlockQuiz extends StatefulWidget {
 }
 
 class _KJoyceUnlockQuizState extends State<KJoyceUnlockQuiz> {
+  static const _answerTimeSeconds = 8;
   late final List<_KJoyceQuestion> _questions = _randomizedQuestions();
   Timer? _timer;
   int _index = 0;
   int _score = 0;
-  int _secondsLeft = 3;
+  int _secondsLeft = _answerTimeSeconds;
   bool _finished = false;
 
   bool get _passed => _score == _questions.length;
@@ -62,7 +63,7 @@ class _KJoyceUnlockQuizState extends State<KJoyceUnlockQuiz> {
     setState(() {
       _score = nextScore;
       _index++;
-      _secondsLeft = 3;
+      _secondsLeft = _answerTimeSeconds;
     });
     _startTimer();
   }
@@ -107,7 +108,7 @@ class _KJoyceUnlockQuizState extends State<KJoyceUnlockQuiz> {
       ),
       const SizedBox(height: 5),
       Text(
-        'Very Very Very Hard · 3 seconds per question',
+        'God Mode · $_answerTimeSeconds seconds per question',
         style: theme.textTheme.bodySmall?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
         ),
@@ -116,7 +117,7 @@ class _KJoyceUnlockQuizState extends State<KJoyceUnlockQuiz> {
       ClipRRect(
         borderRadius: BorderRadius.circular(99),
         child: LinearProgressIndicator(
-          value: _secondsLeft / 3,
+          value: _secondsLeft / _answerTimeSeconds,
           minHeight: 7,
           backgroundColor: theme.colorScheme.primary.withValues(alpha: .12),
         ),
