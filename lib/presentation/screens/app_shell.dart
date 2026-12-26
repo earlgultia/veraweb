@@ -1077,7 +1077,7 @@ class _FloatingActionDock extends StatelessWidget {
                                 ),
                               ),
                           child: expanded
-                              ? _buildExpandedDock(palette)
+                              ? _buildExpandedDock(palette, context)
                               : const SizedBox.shrink(
                                   key: ValueKey('collapsed-dock-surface'),
                                 ),
@@ -1086,7 +1086,11 @@ class _FloatingActionDock extends StatelessWidget {
                     ),
                     Align(
                       alignment: Alignment.centerRight,
-                      child: _dockToggle(palette, expanded: expanded),
+                      child: _dockToggle(
+                        palette,
+                        expanded: expanded,
+                        context: context,
+                      ),
                     ),
                   ],
                 ),
@@ -1098,7 +1102,7 @@ class _FloatingActionDock extends StatelessWidget {
     );
   }
 
-  Widget _buildExpandedDock(VeralumePalette palette) {
+  Widget _buildExpandedDock(VeralumePalette palette, BuildContext context) {
     final radius = BorderRadius.circular(28);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
@@ -1184,8 +1188,11 @@ class _FloatingActionDock extends StatelessWidget {
     );
   }
 
-  Widget _dockToggle(VeralumePalette palette, {required bool expanded}) =>
-      Semantics(
+  Widget _dockToggle(
+    VeralumePalette palette, {
+    required bool expanded,
+    required BuildContext context,
+  }) => Semantics(
     button: true,
     label: expanded ? 'Collapse navigation dock' : 'Open navigation dock',
     child: Tooltip(
