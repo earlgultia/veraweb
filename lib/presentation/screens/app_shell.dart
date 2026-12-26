@@ -9611,6 +9611,56 @@ class SettingsScreen extends ConsumerWidget {
       s.copyWith(aiCompanion: 'sam-sam'),
     );
 
+    Future<void> editCompanionSize() async {
+      final controller = TextEditingController(
+        text: (s.samSamScale * 100).round().toString(),
+      );
+      final percent = await showDialog<int>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Set companion size'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            textInputAction: TextInputAction.done,
+            decoration: const InputDecoration(
+              labelText: 'Size',
+              suffixText: '%',
+              helperText: 'Choose a value from 25% to 135%',
+            ),
+            onSubmitted: (_) => Navigator.of(dialogContext).pop(
+              int.tryParse(controller.text) ?? -1,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(
+                int.tryParse(controller.text) ?? -1,
+              ),
+              child: const Text('Apply'),
+            ),
+          ],
+        ),
+      );
+      controller.dispose();
+      if (!context.mounted || percent == null) return;
+      if (percent < 25 || percent > 135) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('Enter a size from 25% to 135%.')),
+          );
+        return;
+      }
+      await notifier.update(s.copyWith(samSamScale: percent / 100));
+    }
+
     Future<void> unlockOrSelectYanna() async {
       if (s.yannaUnlocked) {
         await notifier.update(
@@ -9887,6 +9937,23 @@ class SettingsScreen extends ConsumerWidget {
               child: PopupMenuButton<String>(
                 tooltip: 'Choose an AI companion',
                 padding: EdgeInsets.zero,
+                offset: const Offset(0, 8),
+                elevation: 16,
+                menuPadding: const EdgeInsets.all(8),
+                color: Theme.of(context).colorScheme.surface.withValues(
+                  alpha: Theme.of(context).brightness == Brightness.dark
+                      ? .97
+                      : .94,
+                ),
+                surfaceTintColor: Colors.transparent,
+                shadowColor: Colors.black.withValues(alpha: .20),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
+                  side: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant
+                        .withValues(alpha: .55),
+                  ),
+                ),
                 onSelected: (value) {
                   if (value == 'yanna') {
                     unawaited(unlockOrSelectYanna());
@@ -9974,12 +10041,16 @@ class SettingsScreen extends ConsumerWidget {
               icon: Icons.face_rounded,
               color: Color(0xFFE18A62),
             ),
-            title: Text('Companion size · ${(s.samSamScale * 100).round()}%'),
+            title: const Text('Companion size'),
+            trailing: TextButton.icon(
+              onPressed: editCompanionSize,
+              icon: const Icon(Icons.edit_rounded, size: 16),
+              label: Text('${(s.samSamScale * 100).round()}%'),
+            ),
             subtitle: Slider(
               value: s.samSamScale,
               min: .25,
               max: 1.35,
-              divisions: 20,
               label: '${(s.samSamScale * 100).round()}%',
               onChanged: (scale) =>
                   notifier.update(s.copyWith(samSamScale: scale)),
@@ -11064,31 +11135,57 @@ PopupMenuItem<String> _companionMenuItem({
   bool locked = false,
 }) => PopupMenuItem<String>(
   value: value,
-  child: Row(
-    children: [
-      _CompanionPortrait(asset: asset, size: 46),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
+  child: Builder(
+    builder: (context) {
+      final scheme = Theme.of(context).colorScheme;
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          color: selected ? scheme.primary.withValues(alpha: .10) : null,
+          border: Border.all(
+            color: selected
+                ? scheme.primary.withValues(alpha: .24)
+                : Colors.transparent,
+          ),
+        ),
+        child: Row(
           children: [
-            Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
-            Text(
-              value == 'sam-sam' ? 'Bible companion' : 'AI companion',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey.shade700,
+            _CompanionPortrait(asset: asset, size: 46),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    name,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    value == 'sam-sam'
+                        ? 'Your Bible companion'
+                        : locked
+                        ? 'Unlock to choose Yanna'
+                        : 'Your AI companion',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
             ),
+            const SizedBox(width: 8),
+            if (locked)
+              Icon(Icons.lock_rounded, size: 19, color: scheme.onSurfaceVariant)
+            else if (selected)
+              Icon(Icons.check_circle_rounded, color: AppTheme.gold, size: 20),
           ],
         ),
-      ),
-      if (locked)
-        const Icon(Icons.lock_rounded, size: 18)
-      else if (selected)
-        Icon(Icons.check_circle_rounded, color: AppTheme.gold, size: 20),
-    ],
+      );
+    },
   ),
 );
 
