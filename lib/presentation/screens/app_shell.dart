@@ -38,6 +38,7 @@ import 'memory_verses_screen.dart';
 import 'living_word_screen.dart';
 import '../widgets/sam_sam_animated_character.dart';
 import '../widgets/sam_sam_pop_out.dart';
+import '../widgets/k_joyce_unlock_quiz.dart';
 import '../widgets/highlight_color_choice.dart';
 import 'prayer_journal_screen.dart';
 import 'faith_calendar_screen.dart';
@@ -62,10 +63,22 @@ const _yannaDockOverlap = 32.0;
 const _pwaFooterBottomGap = 12.0;
 const _yannaUnlockDigest =
     'd8900fd4ae9ca2324a14f0dd7acfa62e11cf8cec7aeff72f1299c4f425119dd9';
+const _kJoyceUnlockDigest =
+    '614c12a23400c8b461ba24b513579931af431c1f62805a870328311c3a1d7de8';
 
 bool _matchesYannaUnlockCode(String value) =>
     sha256.convert(utf8.encode(value.trim().toLowerCase())).toString() ==
     _yannaUnlockDigest;
+
+bool _matchesKJoyceUnlockCode(String value) =>
+    sha256.convert(utf8.encode(value.trim().toLowerCase())).toString() ==
+    _kJoyceUnlockDigest;
+
+String _companionDisplayName(String companion) => switch (companion) {
+  'yanna' => 'Yanna',
+  'kjoyce' => 'KJoyce',
+  _ => 'Sam-Sam',
+};
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -955,12 +968,14 @@ class _SamSamOverlayState extends ConsumerState<_SamSamOverlay> {
                                   enabled: widget.dockExpanded,
                                   child: SamSamPopOut(
                                     initialScale: settings.$2,
-                                    companionName: settings.$3 == 'yanna'
-                                        ? 'Yanna'
-                                        : 'Sam-Sam',
-                                    characterAsset: settings.$3 == 'yanna'
-                                        ? 'assets/images/yanna.png'
-                                        : 'assets/images/sam_sam_companion.png',
+                                    companionName: _companionDisplayName(
+                                      settings.$3,
+                                    ),
+                                    characterAsset: switch (settings.$3) {
+                                      'yanna' => 'assets/images/yanna.png',
+                                      'kjoyce' => 'assets/images/k_joyce.png',
+                                      _ => 'assets/images/sam_sam_companion.png',
+                                    },
                                     onScaleChanged: (scale) => ref
                                         .read(settingsProvider.notifier)
                                         .update(
@@ -7366,11 +7381,16 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
   String get _companion =>
       widget.companion ?? ref.read(settingsProvider).aiCompanion;
   bool get _isYanna => _companion == 'yanna';
-  String get _companionName => _isYanna ? 'Yanna' : 'Sam-Sam';
-  String get _companionAsset => _isYanna
-      ? 'assets/images/yanna.png'
-      : 'assets/images/sam_sam_companion.png';
-  String get _welcomeMessage => _isYanna
+  bool get _isKJoyce => _companion == 'kjoyce';
+  String get _companionName => _companionDisplayName(_companion);
+  String get _companionAsset => switch (_companion) {
+    'yanna' => 'assets/images/yanna.png',
+    'kjoyce' => 'assets/images/k_joyce.png',
+    _ => 'assets/images/sam_sam_companion.png',
+  };
+  String get _welcomeMessage => _isKJoyce
+      ? 'Hi, I’m KJoyce. I’m here to help you explore Scripture with care and curiosity.'
+      : _isYanna
       ? 'Hi, I’m Yanna. Ask me about Scripture, share what’s on your mind, or ask for practical help. I’ll keep our conversation in context.'
       : 'Hi, I’m Sam-Sam. Ask me about Scripture, share what’s on your mind, or ask for practical help. I’ll keep our conversation in context.';
 
@@ -7471,6 +7491,8 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
             await _online.ask(
               question: _isYanna
                   ? 'Please answer in Yanna’s warm, encouraging voice as the Veralume Bible companion. Do not say you are Sam-Sam. User question: $question'
+                  : _isKJoyce
+                  ? 'Please answer in KJoyce’s warm, thoughtful voice as the Veralume Bible companion. Do not say you are Sam-Sam. User question: $question'
                   : question,
               language: _language,
               conversation: history,
@@ -7538,9 +7560,11 @@ class _SamSamScreenState extends ConsumerState<SamSamScreen> {
       language: _language,
       conversation: offlineConversation,
     );
-    if (!_isYanna) return reply;
+    if (_companion == 'sam-sam') return reply;
     return SamSamReply(
-      reply.message.replaceAll('Sam-Sam', 'Yanna').replaceAll('SamSam', 'Yanna'),
+      reply.message
+          .replaceAll('Sam-Sam', _companionName)
+          .replaceAll('SamSam', _companionName),
       verses: reply.verses,
     );
   }
@@ -9719,6 +9743,82 @@ class SettingsScreen extends ConsumerWidget {
       );
     }
 
+    Future<void> unlockOrSelectKJoyce() async {
+      if (s.kJoyceUnlocked) {
+        await notifier.update(
+          s.copyWith(aiCompanion: 'kjoyce', samSamEnabled: true),
+        );
+        return;
+      }
+
+      final codeController = TextEditingController();
+      final enteredCode = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Unlock KJoyce'),
+          content: TextField(
+            controller: codeController,
+            autofocus: true,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
+            decoration: const InputDecoration(
+              labelText: 'Access code',
+              prefixIcon: Icon(Icons.lock_outline_rounded),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(
+                dialogContext,
+              ).pop(codeController.text),
+              child: const Text('Continue'),
+            ),
+          ],
+        ),
+      );
+      codeController.dispose();
+      if (!context.mounted || enteredCode == null) return;
+      if (!_matchesKJoyceUnlockCode(enteredCode)) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('That access code was not recognized.')),
+          );
+        return;
+      }
+
+      final passed = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const KJoyceUnlockQuiz(),
+      );
+      if (!context.mounted) return;
+      if (passed == true) {
+        await notifier.update(
+          s.copyWith(
+            kJoyceUnlocked: true,
+            aiCompanion: 'kjoyce',
+            samSamEnabled: true,
+          ),
+        );
+      } else if (passed == false) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('KJoyce stays locked. Enter the code to try a new quiz.'),
+            ),
+          );
+      }
+    }
+
     return PageFrame(
       title: 'Settings',
       child: Column(
@@ -9959,6 +10059,8 @@ class SettingsScreen extends ConsumerWidget {
                     unawaited(unlockOrSelectYanna());
                   } else if (value == 'sam-sam') {
                     unawaited(selectSamSam());
+                  } else if (value == 'kjoyce') {
+                    unawaited(unlockOrSelectKJoyce());
                   }
                 },
                 itemBuilder: (context) => [
@@ -9975,6 +10077,13 @@ class SettingsScreen extends ConsumerWidget {
                     selected: s.aiCompanion == 'yanna',
                     locked: !s.yannaUnlocked,
                   ),
+                  _companionMenuItem(
+                    value: 'kjoyce',
+                    name: s.kJoyceUnlocked ? 'KJoyce' : 'KJoyce · Locked',
+                    asset: 'assets/images/k_joyce.png',
+                    selected: s.aiCompanion == 'kjoyce',
+                    locked: !s.kJoyceUnlocked,
+                  ),
                 ],
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -9986,6 +10095,8 @@ class SettingsScreen extends ConsumerWidget {
                       _CompanionPortrait(
                         asset: s.aiCompanion == 'yanna'
                             ? 'assets/images/yanna.png'
+                            : s.aiCompanion == 'kjoyce'
+                            ? 'assets/images/k_joyce.png'
                             : 'assets/images/sam_sam_companion.png',
                         size: 52,
                       ),
@@ -10005,7 +10116,7 @@ class SettingsScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              s.aiCompanion == 'yanna' ? 'Yanna' : 'Sam-Sam',
+                              _companionDisplayName(s.aiCompanion),
                               style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(fontWeight: FontWeight.w700),
                             ),
@@ -10029,7 +10140,7 @@ class SettingsScreen extends ConsumerWidget {
               color: Color(0xFF4D9B91),
             ),
             title: Text(
-              'Show ${s.aiCompanion == 'yanna' ? 'Yanna' : 'Sam-Sam'} companion',
+              'Show ${_companionDisplayName(s.aiCompanion)} companion',
             ),
             subtitle: const Text('Show the companion when Veralume opens'),
             value: s.samSamEnabled,
@@ -11166,6 +11277,10 @@ PopupMenuItem<String> _companionMenuItem({
                   Text(
                     value == 'sam-sam'
                         ? 'Your Bible companion'
+                        : value == 'kjoyce'
+                        ? locked
+                              ? 'Unlock with a timed Bible challenge'
+                              : 'Your Bible companion'
                         : locked
                         ? 'Unlock to choose Yanna'
                         : 'Your AI companion',

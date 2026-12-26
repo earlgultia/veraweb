@@ -42,6 +42,7 @@ class ReadingSettings {
     this.samSamScale = .4,
     this.aiCompanion = 'sam-sam',
     this.yannaUnlocked = false,
+    this.kJoyceUnlocked = false,
     this.defaultVersionId = 1,
     this.openingAnimationEnabled = true,
     this.openingAnimationMode = 'every',
@@ -68,6 +69,7 @@ class ReadingSettings {
   final double samSamScale;
   final String aiCompanion;
   final bool yannaUnlocked;
+  final bool kJoyceUnlocked;
   final String readingWidth, readingMode, quietTone, quietControls;
   final int defaultVersionId;
   ReadingSettings copyWith({
@@ -93,6 +95,7 @@ class ReadingSettings {
     double? samSamScale,
     String? aiCompanion,
     bool? yannaUnlocked,
+    bool? kJoyceUnlocked,
     int? defaultVersionId,
     bool? loaded,
     bool? openingAnimationEnabled,
@@ -122,6 +125,7 @@ class ReadingSettings {
     samSamScale: samSamScale ?? this.samSamScale,
     aiCompanion: aiCompanion ?? this.aiCompanion,
     yannaUnlocked: yannaUnlocked ?? this.yannaUnlocked,
+    kJoyceUnlocked: kJoyceUnlocked ?? this.kJoyceUnlocked,
     defaultVersionId: defaultVersionId ?? this.defaultVersionId,
     loaded: loaded ?? this.loaded,
     openingAnimationEnabled:
@@ -173,6 +177,7 @@ class SettingsController extends StateNotifier<ReadingSettings> {
       await p.setBool(readingToneMigrationKey, true);
     }
     final yannaUnlocked = p.getBool('yannaUnlocked') ?? false;
+    final kJoyceUnlocked = p.getBool('kJoyceUnlocked') ?? false;
     final storedCompanion = p.getString('aiCompanion');
     state = ReadingSettings(
       theme:
@@ -200,10 +205,13 @@ class SettingsController extends StateNotifier<ReadingSettings> {
       dailyVerseWidgetEnabled: p.getBool('dailyVerseWidgetEnabled') ?? false,
       samSamEnabled: p.getBool('samSamEnabled') ?? true,
       samSamScale: (p.getDouble('samSamScale') ?? .4).clamp(.25, 1.35),
-      aiCompanion: storedCompanion == 'yanna' && yannaUnlocked
+      aiCompanion: storedCompanion == 'kjoyce' && kJoyceUnlocked
+          ? 'kjoyce'
+          : storedCompanion == 'yanna' && yannaUnlocked
           ? 'yanna'
           : 'sam-sam',
       yannaUnlocked: yannaUnlocked,
+      kJoyceUnlocked: kJoyceUnlocked,
       defaultVersionId: p.getInt('defaultVersionId') ?? 1,
       openingAnimationEnabled: p.getBool('openingAnimationEnabled') ?? true,
       openingAnimationMode: openingAnimationMode,
@@ -238,6 +246,7 @@ class SettingsController extends StateNotifier<ReadingSettings> {
       p.setDouble('samSamScale', value.samSamScale),
       p.setString('aiCompanion', value.aiCompanion),
       p.setBool('yannaUnlocked', value.yannaUnlocked),
+      p.setBool('kJoyceUnlocked', value.kJoyceUnlocked),
       p.setInt('defaultVersionId', value.defaultVersionId),
       p.setBool('openingAnimationEnabled', value.openingAnimationEnabled),
       p.setString('openingAnimationMode', value.openingAnimationMode),
