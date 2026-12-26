@@ -1100,16 +1100,23 @@ class _FloatingActionDock extends StatelessWidget {
 
   Widget _buildExpandedDock(VeralumePalette palette) {
     final radius = BorderRadius.circular(28);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
       key: const ValueKey('expanded-floating-dock'),
       decoration: BoxDecoration(
         borderRadius: radius,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: .13),
-            blurRadius: 24,
-            spreadRadius: -5,
-            offset: const Offset(0, 9),
+            color: Colors.black.withValues(alpha: isDark ? .24 : .12),
+            blurRadius: 25,
+            spreadRadius: -8,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: Colors.white.withValues(alpha: isDark ? .035 : .10),
+            blurRadius: 1,
+            spreadRadius: 0,
+            offset: const Offset(0, -1),
           ),
         ],
       ),
@@ -1119,27 +1126,38 @@ class _FloatingActionDock extends StatelessWidget {
           children: [
             Positioned.fill(
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+                filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
                 child: const SizedBox.expand(),
               ),
             ),
             Positioned.fill(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: palette.navigation.withValues(alpha: .18),
+                  color: palette.navigation.withValues(
+                    alpha: isDark ? .26 : .105,
+                  ),
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Colors.white.withValues(alpha: .30),
-                      palette.surface.withValues(alpha: .17),
-                      palette.primary.withValues(alpha: .10),
+                      Colors.white.withValues(alpha: isDark ? .13 : .28),
+                      palette.surface.withValues(alpha: isDark ? .13 : .09),
+                      palette.primary.withValues(alpha: isDark ? .13 : .07),
                     ],
+                    stops: const [0, .48, 1],
                   ),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: .42),
+                    color: Colors.white.withValues(alpha: isDark ? .28 : .52),
+                    width: 1,
                   ),
                   borderRadius: radius,
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _GlassNavigationHighlightPainter(),
                 ),
               ),
             ),
@@ -1191,21 +1209,30 @@ class _FloatingActionDock extends StatelessWidget {
               children: [
                 Positioned.fill(
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                    filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
                     child: const SizedBox.expand(),
                   ),
                 ),
                 Positioned.fill(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: palette.navigation.withValues(alpha: .18),
+                      color: palette.navigation.withValues(
+                        alpha: Theme.of(context).brightness == Brightness.dark
+                            ? .24
+                            : .12,
+                      ),
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          Colors.white.withValues(alpha: .32),
-                          palette.surface.withValues(alpha: .18),
-                          palette.primary.withValues(alpha: .12),
+                          Colors.white.withValues(
+                            alpha:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? .14
+                                : .29,
+                          ),
+                          palette.surface.withValues(alpha: .12),
+                          palette.primary.withValues(alpha: .08),
                         ],
                       ),
                     ),
